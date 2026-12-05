@@ -11,3 +11,25 @@
   margin-top: 4px;
 }
 
+
+/* The painted picture (dark theme only): it fades out at its edges into the ground, and stands in
+   for the icon. The light theme hides it and keeps the icon. */
+.empty-art {
+  width: 128px;
+  height: 128px;
+  object-fit: cover;
+  -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+}
+
+.empty-state.has-art > .icon {
+  display: none;
+}
+
+:root[data-theme='light'] .empty-art {
+  display: none;
+}
+
+:root[data-theme='light'] .empty-state.has-art > .icon {
+  display: inline-block;
+}

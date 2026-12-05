@@ -288,7 +288,7 @@ export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOp
       <EmptyState
         className="rise"
         style={rise(1)}
-        icon="playing_cards"
+        icon="playing_cards" art="binder"
         text="No cards yet. Every card in your binders and physical decks shows here."
         actions={[
           { label: 'Import your collection', icon: 'playlist_add', onClick: onImport },
@@ -401,7 +401,7 @@ export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOp
       {notice && <div className="notice" style={{ marginTop: 10 }}><Icon name="check_circle" style={{ color: 'var(--ok)', fontSize: 18, marginRight: 6 }} />{notice}</div>}
 
       {shown.length === 0 ? (
-        <EmptyState icon="search_off" text={quick && !q && !filtering ? `Nothing ${QUICK_LABELS[quick].toLowerCase()}.` : filtering || quick ? 'No cards match these filters.' : <>No cards match “{query}”.</>} />
+        <EmptyState icon="search_off" art="search" text={quick && !q && !filtering ? `Nothing ${QUICK_LABELS[quick].toLowerCase()}.` : filtering || quick ? 'No cards match these filters.' : <>No cards match “{query}”.</>} />
       ) : (
         <CardRows
           rows={rows.slice(0, list.count)}

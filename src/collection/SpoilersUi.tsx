@@ -111,7 +111,7 @@ export function OpeningPacksPage() {
       <div className="content-scroll">
         <div className="narrow-width rise" style={rise(0)}>
           {failed && !cards ? (
-            <EmptyState icon="cloud_off" text="Couldn't reach Scryfall for this set's cards." actions={[{ label: 'Try again', icon: 'refresh', onClick: () => setAttempt((a) => a + 1) }]} />
+            <EmptyState icon="cloud_off" art="offline" text="Couldn't reach Scryfall for this set's cards." actions={[{ label: 'Try again', icon: 'refresh', onClick: () => setAttempt((a) => a + 1) }]} />
           ) : !list ? (
             <p className="muted">Looking through the set's cards…</p>
           ) : (
@@ -119,7 +119,7 @@ export function OpeningPacksPage() {
               <p className="muted" style={{ marginTop: 0 }}>
                 {set?.name ?? code.toUpperCase()}: the cards you want from it. Tick one off as it comes out of a pack — it goes into No binder and you want one fewer.
               </p>
-              {list.length === 0 && <EmptyState icon="inventory_2" text="Nothing wanted from this set yet. Mark cards Want on the set's page." />}
+              {list.length === 0 && <EmptyState icon="inventory_2" art="wishlist" text="Nothing wanted from this set yet. Mark cards Want on the set's page." />}
               <div className="list">
                 {list.map((p) => (
                   <div key={p.entry.scryfallId} className="crow read-only set-card pack-row">

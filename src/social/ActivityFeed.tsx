@@ -108,7 +108,7 @@ export function ActivityList() {
   return (
     <>
       {items.length === 0 ? (
-        <EmptyState icon="dynamic_feed" text="Nothing from friends yet. When they share a deck, record a game or put cards up for trade, it shows here." actions={[{ label: 'Your friends', icon: 'group', to: '/friends' }]} />
+        <EmptyState icon="dynamic_feed" art="noticeboard" text="Nothing from friends yet. When they share a deck, record a game or put cards up for trade, it shows here." actions={[{ label: 'Your friends', icon: 'group', to: '/friends' }]} />
       ) : (
         <div className="list">
           {items.map((item, i) => {

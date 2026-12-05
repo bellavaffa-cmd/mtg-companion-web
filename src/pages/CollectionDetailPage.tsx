@@ -279,10 +279,10 @@ export function CollectionDetailPage({ embeddedId, externalQuery }: { embeddedId
   }
   const entryList = collection.entries.length === 0 && allDeckRows.length === 0 ? (
     unsorted
-      ? <EmptyState icon="inbox" text="All sorted — every card is in a binder." />
+      ? <EmptyState icon="inbox" art="sorted" text="All sorted — every card is in a binder." />
       : wishlist
-        ? <EmptyState icon="star" text="Your wishlist is empty. Add cards you want from any card’s page; cards your decks are considering show up here too." actions={[{ label: 'Search cards', icon: 'search', to: '/search' }]} />
-        : <EmptyState icon="playing_cards" text={`No cards yet. Search ${size === 'desktop' ? 'on the right' : 'below'} to add some.`} actions={[{ label: 'Scan cards', icon: 'photo_camera', to: '/scan' }]} />
+        ? <EmptyState icon="star" art="wishlist" text="Your wishlist is empty. Add cards you want from any card’s page; cards your decks are considering show up here too." actions={[{ label: 'Search cards', icon: 'search', to: '/search' }]} />
+        : <EmptyState icon="playing_cards" art="binder" text={`No cards yet. Search ${size === 'desktop' ? 'on the right' : 'below'} to add some.`} actions={[{ label: 'Scan cards', icon: 'photo_camera', to: '/scan' }]} />
   ) : (
     <>
       {unsorted && (

@@ -133,7 +133,7 @@ export function StorageTab({ query = '', onSearchEverywhere, filter = NO_CARDS_F
           <EmptyState
             className="rise"
             style={rise(3)}
-            icon="shelves"
+            icon="shelves" art="storage"
             text="No places yet. Say roughly what you keep your cards in — binders, boxes, a shelf — and the app makes the places, their labels, and keeps track of where each copy is."
             actions={[
               { label: 'Get started', icon: 'inventory_2', onClick: () => navigate('/collections/setup') },

@@ -32,7 +32,7 @@ export function GradedListPage() {
       />
       <div className={`content-scroll${wide ? '' : ' with-nav'}`}>
         {graded.length === 0 ? (
-          <EmptyState icon="verified" text="No graded cards yet. On a card's page, Where it is › Mark a copy as graded." />
+          <EmptyState icon="verified" art="graded" text="No graded cards yet. On a card's page, Where it is › Mark a copy as graded." />
         ) : (
           <div className="storage-list">
             {graded.map((g, i) => (

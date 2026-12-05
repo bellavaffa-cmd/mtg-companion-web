@@ -116,7 +116,7 @@ export function DecksPage() {
           <EmptyState
             className="rise"
             style={rise(1)}
-            icon="style"
+            icon="style" art="deckbox"
             text="No decks yet. Paste a list from anywhere, or start from an official precon."
             actions={[
               { label: 'Paste a list', icon: 'content_paste', onClick: () => setPasting(true) },
@@ -141,7 +141,7 @@ export function DecksPage() {
             </div>
             </div>
             {shown.length === 0 ? (
-              <EmptyState icon="search_off" text="No decks match. Try another name, or show all decks." actions={[{ label: 'Show all', onClick: () => { setQuery(''); setFilter('ALL') } }]} />
+              <EmptyState icon="search_off" art="search" text="No decks match. Try another name, or show all decks." actions={[{ label: 'Show all', onClick: () => { setQuery(''); setFilter('ALL') } }]} />
             ) : !filed ? (
               <div className="tiles">
                 {shown.map(tile)}

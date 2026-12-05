@@ -42,7 +42,7 @@ export function GearPage() {
       <div className="content-scroll pull-page bag-page">
         <div className="storage-list">
           {rows.length === 0 && (
-            <EmptyState icon="style" text="Sleeves, deck boxes, tokens, dice and playmats: say what you have, and decks say what they still need." />
+            <EmptyState icon="style" art="dice" text="Sleeves, deck boxes, tokens, dice and playmats: say what you have, and decks say what they still need." />
           )}
           {rows.map((row) => (
             <div key={row.key} className="storage-card">

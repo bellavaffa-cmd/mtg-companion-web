@@ -104,7 +104,7 @@ function JustMe() {
         <EmptyState
           className="rise"
           style={rise(0)}
-          icon="groups"
+          icon="groups" art="dice"
           text="No games yet. Play at the life counter, or log a result on a deck’s Stats, and every game shows here."
           actions={[{ label: 'Start a game', icon: 'favorite', to: '/life' }, { label: 'Your decks', icon: 'style', to: '/decks' }]}
         />

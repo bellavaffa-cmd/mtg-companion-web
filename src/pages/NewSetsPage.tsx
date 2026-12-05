@@ -79,11 +79,11 @@ export function NewSetsPage() {
       <div className="content-scroll">
         <div className="narrow-width rise" style={rise(0)}>
           {failed ? (
-            <EmptyState icon="cloud_off" text="Couldn't reach Scryfall for its sets." actions={[{ label: 'Try again', icon: 'refresh', onClick: () => setAttempt((a) => a + 1) }]} />
+            <EmptyState icon="cloud_off" art="offline" text="Couldn't reach Scryfall for its sets." actions={[{ label: 'Try again', icon: 'refresh', onClick: () => setAttempt((a) => a + 1) }]} />
           ) : !sets ? (
             <p className="muted">Asking Scryfall for its sets…</p>
           ) : upcoming.length === 0 && recent.length === 0 ? (
-            <EmptyState icon="new_releases" text="No sets coming out or just out right now." />
+            <EmptyState icon="new_releases" art="parcel" text="No sets coming out or just out right now." />
           ) : (
             <>
               <p className="muted" style={{ marginTop: 0 }}>Open a set for its spoilers: the cards revealed so far, which of your decks each would fit, and Want to put one on your Wishlist before it's out. Follow a set with the bell to hear the day it's out and when cards for your decks are revealed.</p>
@@ -191,11 +191,11 @@ export function NewSetPage() {
       <div className="content-scroll">
         <div className="narrow-width rise" style={rise(0)}>
           {failed ? (
-            <EmptyState icon="cloud_off" text="Couldn't reach Scryfall for this set." actions={[{ label: 'Try again', icon: 'refresh', onClick: () => setAttempt((a) => a + 1) }]} />
+            <EmptyState icon="cloud_off" art="offline" text="Couldn't reach Scryfall for this set." actions={[{ label: 'Try again', icon: 'refresh', onClick: () => setAttempt((a) => a + 1) }]} />
           ) : set === undefined ? (
             <p className="muted">Asking Scryfall…</p>
           ) : set === null ? (
-            <EmptyState icon="new_releases" text="This set isn't coming out soon or just out." actions={[{ label: 'New sets', icon: 'new_releases', to: '/new-sets' }]} />
+            <EmptyState icon="new_releases" art="parcel" text="This set isn't coming out soon or just out." actions={[{ label: 'New sets', icon: 'new_releases', to: '/new-sets' }]} />
           ) : (
             <>
               <p className="set-when">{releaseCountdown(set.releasedAt, now) ?? releaseLabel(set.releasedAt!, now)} · {longDay(set.releasedAt!)} · {revealedLabel(set, now)}</p>

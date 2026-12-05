@@ -47,7 +47,7 @@ export function EventsPage() {
           </button>
         )}
         {events.length === 0 && (
-          <EmptyState className="rise" style={rise(1)} icon="emoji_events" text="No events yet. Run one for your playgroup and it shows here." actions={[{ label: 'New event', icon: 'add', to: '/play/events/new' }]} />
+          <EmptyState className="rise" style={rise(1)} icon="emoji_events" art="trophy" text="No events yet. Run one for your playgroup and it shows here." actions={[{ label: 'New event', icon: 'add', to: '/play/events/new' }]} />
         )}
         {events.map((e, i) => (
           <div key={e.id} className="event-row rise" style={rise(Math.min(2 + i, 10))}>

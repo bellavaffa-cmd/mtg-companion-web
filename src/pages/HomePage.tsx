@@ -471,7 +471,7 @@ function EmptyDecks({ onNew }: { onNew: () => void }) {
     <EmptyState
       className="panel"
       style={{ minHeight: 260, alignContent: 'center' }}
-      icon="style"
+      icon="style" art="deckbox"
       text="No decks yet. Build your first one to see it here."
       actions={[{ label: 'New deck', icon: 'add', onClick: onNew }, { label: 'Browse precons', icon: 'inventory_2', to: '/precons' }]}
     />

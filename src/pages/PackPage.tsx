@@ -59,7 +59,7 @@ export function PackListPage() {
       <div className="content-scroll pull-page">
         <div className="storage-list">
           {bags.length === 0 && (
-            <EmptyState icon="backpack" text="Pack for a game night or an event: the decks, their tokens and counters, dice and playmat, the cards friends want and what to give back." />
+            <EmptyState icon="backpack" art="deckbox" text="Pack for a game night or an event: the decks, their tokens and counters, dice and playmat, the cards friends want and what to give back." />
           )}
           {bags.map((b) => (
             <button key={b.id} type="button" className="storage-card storage-row press" onClick={() => navigate(`/play/pack/${b.id}`)}>

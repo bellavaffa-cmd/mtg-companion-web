@@ -66,8 +66,8 @@ export function ConversationList({ overview, podChats = false }: { overview: api
   return (
     <>
       {list.length === 0 && pods.length === 0 && (friends.length > 0
-        ? <EmptyState icon="chat" text="No messages yet. Pick a friend below to start a conversation." />
-        : <EmptyState icon="chat" text="No messages yet. Add a friend, then start a conversation with them here." actions={[{ label: 'Add a friend', icon: 'person_add', to: '/friends' }]} />)}
+        ? <EmptyState icon="chat" art="letter" text="No messages yet. Pick a friend below to start a conversation." />
+        : <EmptyState icon="chat" art="letter" text="No messages yet. Add a friend, then start a conversation with them here." actions={[{ label: 'Add a friend', icon: 'person_add', to: '/friends' }]} />)}
       <div className="list dm-list">
         {mergeChatRows(
           list.map((c) => ({ kind: 'dm' as const, id: c.id, at: c.last?.created_at ?? null, unread: c.unread })),

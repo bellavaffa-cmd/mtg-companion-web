@@ -170,7 +170,7 @@ export function CardSearchResults({ onAdd, placeholder = 'Search Scryfall, e.g. 
       {loading && <div className="muted" style={{ padding: '12px 4px 0' }}>Searching…</div>}
       {error && <div className="muted" style={{ color: 'var(--error)', padding: '12px 4px 0' }}>{error}</div>}
       {!loading && !error && effective.trim() && cards.length === 0 && (
-        <EmptyState icon="search_off" text="No cards match. Check the spelling, or try fewer filters." actions={[{ label: 'Clear search', onClick: () => setQuery('') }]} />
+        <EmptyState icon="search_off" art="search" text="No cards match. Check the spelling, or try fewer filters." actions={[{ label: 'Clear search', onClick: () => setQuery('') }]} />
       )}
       {view === 'grid' ? (
         <div className="card-grid" style={{ marginTop: 12 }}>

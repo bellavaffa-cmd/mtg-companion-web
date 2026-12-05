@@ -134,7 +134,7 @@ export function LoansPage() {
               </div>
             )}
             {people.length === 0 && (
-              <EmptyState icon="handshake" text="Nothing lent out. Open a card or one of your places to lend from it." actions={[{ label: 'Your places', icon: 'shelves', to: '/collections?tab=storage' }, { label: 'Search cards', icon: 'search', to: '/search' }]} />
+              <EmptyState icon="handshake" art="lend" text="Nothing lent out. Open a card or one of your places to lend from it." actions={[{ label: 'Your places', icon: 'shelves', to: '/collections?tab=storage' }, { label: 'Search cards', icon: 'search', to: '/search' }]} />
             )}
             {people.map((p) => (
               <PersonCard

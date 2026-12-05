@@ -326,7 +326,7 @@ function BindersTab({ query, onImport, onNewBinder, onMore, onSearchEverywhere }
         <EmptyState
           className="rise"
           style={rise(1)}
-          icon="collections"
+          icon="collections" art="binder"
           text="No binders yet. Import your collection from another app, or make a binder for the cards you own."
           actions={[
             { label: 'Import your collection', icon: 'playlist_add', onClick: onImport },

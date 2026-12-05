@@ -57,7 +57,7 @@ export function ValueHistoryPage() {
       <div className="content-scroll">
         <div className="narrow-width value-page rise" style={rise(0)}>
           {!series && libraryFacts([], collections).cards === 0 ? (
-            <EmptyState icon="show_chart" text="No value yet. Once your binders have cards, their prices are saved here once a day." actions={[{ label: 'Bring in your cards', icon: 'playlist_add', to: '/welcome?step=collection' }]} />
+            <EmptyState icon="show_chart" art="value" text="No value yet. Once your binders have cards, their prices are saved here once a day." actions={[{ label: 'Bring in your cards', icon: 'playlist_add', to: '/welcome?step=collection' }]} />
           ) : !series || !shown ? (
             <>
               <div className="value-now dim">—</div>
