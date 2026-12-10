@@ -158,9 +158,12 @@ export function looksLikeSameCard(title: string, cardName: string): boolean {
   const b = letters(cardName)
   if (!a || !b) return false
   if (a.includes(b) || b.includes(a)) return true
-  let common = 0
-  while (common < a.length && common < b.length && a[common] === b[common]) common++
-  return common >= 4
+  // Either face of a double-faced card, whole.
+  const front = letters(cardName.split(' // ')[0])
+  if (front && (a.includes(front) || front.includes(a))) return true
+  // A long name a letter or two misread. Used to be any four letters in common at the start, which
+  // took a second "Llanowar …" card for the first and skipped it.
+  return b.length > 4 && Math.abs(a.length - b.length) <= 2 && distanceWithin(a, b, Math.max(1, Math.floor(b.length / 8)))
 }
 
 /** Edit distance, stopping early once it passes [limit]. */

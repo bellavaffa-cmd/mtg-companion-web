@@ -14,6 +14,7 @@ import type { Collection, Deck } from '../types/models'
 import { displayImageUrl } from '../types/scryfall'
 import { Icon } from './Icon'
 import './lastScanned.css'
+import type { ScanAlternative } from '../scan/onDevice'
 
 const SHOW_KEY = 'mtgweb_scan_last_card'
 
@@ -65,11 +66,14 @@ interface Props {
   money: Money
   onOpen: () => void
   onChangePrinting: () => void
+  /** The versions the scan looks most like (scan/onDevice.ts scanAlternatives), the one shown among them. */
+  versions?: ScanAlternative[]
+  onPickVersion?: (version: ScanAlternative) => void
   onUndo: () => void
   onFoil: () => void
 }
 
-export function LastScannedPanel({ row, pile, how, collections, decks, money, onOpen, onChangePrinting, onUndo, onFoil }: Props) {
+export function LastScannedPanel({ row, pile, how, collections, decks, money, onOpen, onChangePrinting, versions, onPickVersion, onUndo, onFoil }: Props) {
   const card = row.card
   const exact = !!row.exact
   const guess = scanIsGuess(how, exact)
@@ -109,6 +113,25 @@ export function LastScannedPanel({ row, pile, how, collections, decks, money, on
           <Icon name="undo" aria-hidden />
         </button>
       </div>
+      {versions && versions.length > 1 && (
+        <div className="last-scanned-versions" aria-label="Versions it looks like — tap to swap">
+          {versions.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              className={`last-scanned-version${v.id === card.id ? ' on' : ''}${v.otherCard ? ' other' : ''}`}
+              aria-pressed={v.id === card.id}
+              aria-label={`${v.name}, ${v.set.toUpperCase()} ${v.number}`}
+              title={`${v.name} · ${v.set.toUpperCase()} #${v.number}`}
+              onClick={() => onPickVersion?.(v)}
+            >
+              <img src={v.image} alt="" loading="lazy" />
+              {v.otherCard && <span className="last-scanned-version-name">{v.name}</span>}
+            </button>
+          ))}
+          <button type="button" className="last-scanned-version more" onClick={onChangePrinting}>More</button>
+        </div>
+      )}
       </div>
     </section>
   )

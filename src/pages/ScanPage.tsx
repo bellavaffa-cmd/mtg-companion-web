@@ -27,8 +27,9 @@ import { cameraSignatures, cardShaped, decideInSet, matchPrinting, measurePrinti
 import { readCardName, readSmallPrint, STRIP_STYLES, titleReader, type Box, type StripStyle } from '../scan/ocr'
 import { flatCanvas, flatSignatures, flattenCard, wholeCard, type FlatCard } from '../scan/flatCard'
 import { loadRecognizer, printingAt, recognize, recognizerReady } from '../scan/cardRecognizer'
-import type { IndexEntry } from '../scan/cardIndex'
-import { cardBySight, choosePrinting, looksLikeAnotherCard, smallPrintAgrees, smallPrintStands } from '../scan/sight'
+import type { IndexEntry, IndexMatch } from '../scan/cardIndex'
+import { alternativesOf, AutoLight, cardVote, isStub, lightOf, readsNeeded, scanAlternatives, scryfallImage, stubCard, type LightReading, type ScanAlternative } from '../scan/onDevice'
+import { cardBySight, choosePrinting, looksLikeAnotherCard, sameCard, smallPrintAgrees, smallPrintStands } from '../scan/sight'
 import { regularInSet } from '../collection/printings'
 import { confirmRead, parseSetAndNumber, parseSetCode, plainNumber, sameCardName, SCAN_MODES, scanModeOf, ScanTracker, SmallPrintStreak, type ScanMode } from '../scan/scanLogic'
 import { appLinkPath, qrReader } from '../scan/qr'
@@ -773,6 +774,155 @@ export function ScanPage() {
     setStatus('Forgotten — the scanner goes by what it reads again')
   }
 
+  /** Whether a scanned card simply goes on the Add cards list, where a stand-in can wait for its details. */
+  const plainAdding = () => !labelShown.current && !waiting.current && !putAwayCard.current && !recipeCard.current && !sortCard.current && !tickCard.current && !checkCard.current
+
+  // Stand-in rows (onDevice.ts stubCard), waiting for their card's details: row id to printing id.
+  const toFill = useRef(new Map<number, string>())
+  const filling = useRef(false)
+  const alive = useRef(true)
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+
+  /** Fills stand-in rows with Scryfall's details, many cards to a request; offline, it tries again until they come. */
+  const fillStandIns = async () => {
+    if (filling.current) return
+    filling.current = true
+    try {
+      while (toFill.current.size > 0 && alive.current) {
+        // A moment for the next few cards to join this request.
+        await sleep(250)
+        const ids = [...new Set(toFill.current.values())].filter((id) => !printingById.has(id)).slice(0, 75)
+        if (ids.length > 0) for (const c of await getCardsByIds(ids).catch(() => [] as ScryfallCard[])) printingById.set(c.id, c)
+        const done = [...toFill.current].filter(([, id]) => printingById.has(id))
+        if (done.length === 0) { await sleep(5000); continue }
+        const byRow = new Map(done)
+        setScanned((list) => list.map((s) => {
+          const id = byRow.get(s.id)
+          const full = id ? printingById.get(id) : undefined
+          return full && s.card.id === id ? { ...s, card: full, foil: s.foil && canBeFoil(full) } : s
+        }))
+        done.forEach(([row]) => toFill.current.delete(row))
+      }
+    } finally {
+      filling.current = false
+    }
+  }
+  const fillLater = (rowId: number, cardId: string) => {
+    toFill.current.set(rowId, cardId)
+    void fillStandIns()
+  }
+  // Stand-ins kept from before (the list outlives the page): filled in now.
+  useEffect(() => {
+    scanned.forEach((s) => { if (isStub(s.card)) fillLater(s.id, s.card.id) })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The strip of versions under the last scanned card: scan id to versions, best first.
+  const [versions, setVersions] = useState<Record<number, ScanAlternative[]>>({})
+  // What the card index made of the card being looked up, for its strip.
+  const lastSeen = useRef<{ named: IndexMatch[]; anywhere: IndexMatch[] } | null>(null)
+
+  /** The versions to offer under scan [id]: from the card index's look when there was one, else every printing online. */
+  const offerVersions = (id: number, card: ScryfallCard, seen: { named: IndexMatch[]; anywhere: IndexMatch[] } | null) => {
+    const shown: ScanAlternative = {
+      id: card.id, name: card.name, set: card.set ?? '', number: card.collector_number ?? '',
+      image: card.image_uris?.small ?? card.card_faces?.[0]?.image_uris?.small ?? scryfallImage(card.id), otherCard: false,
+    }
+    if (seen && seen.named.length > 0) {
+      setVersions((v) => ({ ...v, [id]: scanAlternatives(shown, seen.named, seen.anywhere) }))
+      return
+    }
+    let asked = printingsByName.get(card.name)
+    if (!asked) {
+      asked = getPrintings(card.name).catch(() => [])
+      printingsByName.set(card.name, asked)
+    }
+    void asked.then((printings) => {
+      if (printings.length === 0) { printingsByName.delete(card.name); return }
+      printings.forEach((p) => printingById.set(p.id, p))
+      if (printings.length > 1) setVersions((v) => ({ ...v, [id]: alternativesOf(card, printings) }))
+    })
+  }
+
+  /** A version tapped in the strip: the scan becomes it (offline, a stand-in until its details come). */
+  const pickVersion = async (rowId: number, alt: ScanAlternative) => {
+    const card = printingById.get(alt.id) ?? (await getCardsByIds([alt.id]).catch(() => [] as ScryfallCard[]))[0] ?? stubCard({ id: alt.id, set: alt.set, number: alt.number }, alt.name)
+    if (isStub(card)) fillLater(rowId, card.id)
+    else printingById.set(card.id, card)
+    setPrinting(rowId, card)
+  }
+
+  /**
+   * The card looked up in the browser, with no network wait: the printing the small print named if
+   * the look bears it out, else the look's pick among [name]'s printings (one model run). The look
+   * and the small print can outvote the title (cardVote). In plain adding the card is a stand-in,
+   * its details filled in after; the other modes, which go by colour, type or price, wait for them.
+   * Null when the browser can't say, and the card is looked up online as before.
+   */
+  const lookUpOnDevice = async (flat: FlatCard, name: string, exactTitle: boolean, printing: { set: string; number: string } | null, setCode: string | null) => {
+    const printedEntry = printing ? printingAt(printing.set, printing.number) ?? printingAt(printing.set, plainNumber(printing.number)) : null
+    let entry: IndexEntry | null = printedEntry && sameCard(printedEntry.name, name) ? printedEntry : null
+    let bySmallPrint = entry !== null
+    let exact = entry !== null
+    let voted = false
+    const seen = await recognize(flat, name, setCode ?? entry?.set ?? null, entry?.id).catch(() => null)
+    let named = seen?.named ?? []
+    let inSet = seen?.inSet ?? []
+    if (seen) {
+      const other = looksLikeAnotherCard(name, seen.named, seen.anywhere)
+      if (other) {
+        if (cardVote(name, exactTitle, other.name, printedEntry?.name ?? null) !== name) {
+          devLog(`read "${name}"; the look${printedEntry && sameCard(printedEntry.name, other.name) ? ' and small print' : ''} say ${other.name}`)
+          voted = true
+          named = seen.anywhere.filter((m) => sameCard(m.name, other.name))
+          inSet = []
+          entry = printedEntry && sameCard(printedEntry.name, other.name) ? printedEntry : null
+          bySmallPrint = entry !== null
+          exact = entry !== null
+        } else {
+          setStatus(`Read “${name}”, but it looks like ${other.name} — pick it below if so.`)
+        }
+      }
+      if (entry && !voted && !smallPrintAgrees(seen.printing, named)) {
+        devLog(`small print said ${entry.set} #${entry.number}; overruled by the look`)
+        entry = null
+        bySmallPrint = false
+      }
+      if (!entry) {
+        const pick = choosePrinting(named, bySmallPrint || !printing ? inSet : []) ?? (named[0] ? { entry: named[0], certain: false } : null)
+        entry = pick?.entry ?? null
+        exact = pick?.certain === true
+      }
+    }
+    if (!entry) return null
+    const strip = seen ? { named, anywhere: seen.anywhere } : null
+    const known = printingById.get(entry.id)
+    if (known) return { card: known, exact, bySmallPrint, voted, strip }
+    if (plainAdding()) return { card: stubCard(entry, entry.name) as ScryfallCard, exact, bySmallPrint, voted, strip }
+    const full = (await getCardsByIds([entry.id]).catch(() => [] as ScryfallCard[]))[0]
+    if (!full) return null
+    printingById.set(full.id, full)
+    return { card: full, exact, bySmallPrint, voted, strip }
+  }
+
+  // The light (onDevice.ts AutoLight): the torch on by itself in dim light, off again if it glares.
+  const autoLight = useRef(new AutoLight())
+  const lightCanvas = useRef<HTMLCanvasElement | null>(null)
+  const lastLightAt = useRef(0)
+
+  /** How the card in the guide is lit, on a small copy of it, a few times a second. */
+  const measureLight = (video: HTMLVideoElement, box: { x: number; y: number; width: number; height: number }): LightReading | null => {
+    const now = performance.now()
+    if (now - lastLightAt.current < 400) return null
+    lastLightAt.current = now
+    const canvas = lightCanvas.current ?? (lightCanvas.current = document.createElement('canvas'))
+    canvas.width = 48
+    canvas.height = 64
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx) return null
+    ctx.drawImage(video, box.x, box.y, box.width, box.height, 0, 0, 48, 64)
+    return lightOf(ctx.getImageData(0, 0, 48, 64).data)
+  }
+
   /** Every scan is its own row, newest first, so a card read twice shows twice. */
   const addScanned = (card: ScryfallCard, exact = false, note = ''): number => {
     const id = nextScanId++
@@ -894,6 +1044,7 @@ export function ScanPage() {
     const seen = await recognize(flat, named.name, setCode, printed ? named.id : undefined).catch(() => null)
     devLog(`by sight ${Math.round(performance.now() - started)} ms: ${seen ? seen.named.slice(0, 3).map((m) => `${m.set} #${m.number} ${m.score.toFixed(3)}`).join(', ') : 'failed'}`)
     if (!seen) return null
+    lastSeen.current = { named: seen.named, anywhere: seen.anywhere }
     const other = looksLikeAnotherCard(named.name, seen.named, seen.anywhere)
     if (other) {
       setStatus(`Read “${named.name}”, but it looks like ${other.name} — tap the row to check.`)
@@ -975,7 +1126,9 @@ export function ScanPage() {
   useEffect(() => {
     if (camera !== 'on') return
     let stopped = false
-    const tracker = new ScanTracker(() => SCAN_MODES[modeRef.current].steadyReads)
+    // How sure this frame's name match is: a card's whole name letter for letter needs one read (readsNeeded).
+    let matchScore: number | null = null
+    const tracker = new ScanTracker(() => readsNeeded(SCAN_MODES[modeRef.current].steadyReads, matchScore))
     const smallPrintStreak = new SmallPrintStreak()
     settleReads.current = () => { tracker.settle(); handsFree.current.settle() }
     const found = new Map<string, ScryfallCard>()
@@ -1009,6 +1162,9 @@ export function ScanPage() {
         if (stopped) break
         // Auto zoom and focus look at the same frame: where the card is, and whether it's sharp.
         autoFrame(video, box, !!read?.match)
+        // The light on the card (AutoLight).
+        const light = measureLight(video, box)
+        if (light) lightAction.current(light)
         setSeen(read?.seen ?? '')
         const forced = scanNow.current
         scanNow.current = false
@@ -1052,6 +1208,7 @@ export function ScanPage() {
         }
         // Sorting with a recipe: a card is taken when it's held still and wasn't the card just taken
         // (HandsFreeCapture) — or, with that switched off, only with Scan now.
+        matchScore = read?.match?.score ?? null
         const handsFreeNow = handsFreeOn.current
         const step = handsFreeNow === null || forced
           ? tracker.onRead(title, forced)
@@ -1112,7 +1269,16 @@ export function ScanPage() {
             // Kept even when the number read too: should that printing turn out not to be the card (a
             // misread number), the set code still narrows its printings to that set's.
             if (printing) setCode ??= printing.set
-            if (printing) {
+            // In the browser first (lookUpOnDevice): no network wait unless the details aren't here.
+            const local = mode.matchesArt && flat && recognizerReady()
+              ? await lookUpOnDevice(flat, step.name, read?.match?.score === 1, printing, setCode).catch(() => null)
+              : null
+            if (stopped) break
+            if (local) {
+              card = local.card
+              devLog(`found in the browser: ${card.name} ${card.set} #${card.collector_number}${isStub(card) ? ', details to follow' : ''}`)
+            }
+            if (!card && printing) {
               // A promo's letter ("123p") may have been read where there is none; tried without it too.
               for (const number of new Set([printing.number, plainNumber(printing.number)])) {
                 const key = `${printing.set}:${number}`
@@ -1131,7 +1297,7 @@ export function ScanPage() {
             // A fuzzy lookup answers half a title with a real card, so the read has to account for
             // the whole name before it's added. Tapping Scan now says "yes, really" and skips this.
             // A card known by sight needs no reading to account for it: its look already did.
-            const confirmation = forced || seenBySight ? 'yes' : confirmRead(seenNow, card.name, card.flavor_name)
+            const confirmation = forced || seenBySight || local?.voted ? 'yes' : confirmRead(seenNow, card.name, card.flavor_name)
             if (confirmation !== 'yes') {
               tracker.unconfirmed()
               if (handsFreeOn.current !== null) {
@@ -1149,7 +1315,9 @@ export function ScanPage() {
             // from what the card looked like compared with every printing online (see matchArt).
             // Fast scanning does neither and leaves the card as its usual printing.
             // With the card index, the look also checks a printing the small print named.
-            const bySight = mode.matchesArt && flat && recognizerReady() ? await sightPrinting(flat, card, setCode, !!printing) : null
+            lastSeen.current = null
+            const bySight = !local && mode.matchesArt && flat && recognizerReady() ? await sightPrinting(flat, card, setCode, !!printing) : null
+            const seenForStrip = local ? local.strip : lastSeen.current
             if (stopped) break
             // What was read, as read — kept before the look overrules it, as the key a correction is learned by.
             const reading: ScanReading = {
@@ -1169,9 +1337,11 @@ export function ScanPage() {
             }
             if (stopped) break
             devLog(`added ${added.name} ${added.set} #${added.collector_number} (${fix ? `learned, ${fix.kind}` : printing ? 'small print' : bySight ? (bySight.certain ? 'by sight, certain' : 'by sight, best guess') : 'usual printing'})`)
-            const id = addScanned(added, fix !== null || !!printing || bySight?.certain === true, fix ? ' · learned from your correction' : '')
+            const id = addScanned(added, fix !== null || (local ? local.exact : !!printing || bySight?.certain === true), fix ? ' · learned from your correction' : '')
             readings.current.set(id, reading)
-            noteHow(id, fix ? 'LEARNED' : printing && !bySight ? 'SMALL_PRINT' : seenBySight ? 'SIGHT' : 'NAME')
+            noteHow(id, fix ? 'LEARNED' : local ? (local.bySmallPrint ? 'SMALL_PRINT' : 'SIGHT') : printing && !bySight ? 'SMALL_PRINT' : seenBySight ? 'SIGHT' : 'NAME')
+            if (isStub(added)) fillLater(id, added.id)
+            if (plainAdding()) offerVersions(id, added, fix ? null : seenForStrip)
             if (fix) {
               const key = fix.key
               setLearned((m) => ({ ...m, [id]: key }))
@@ -1350,11 +1520,27 @@ export function ScanPage() {
 
   const toggleTorch = () => {
     if (!torch) return
+    autoLight.current.personToggled()
     const on = !torch.on
     torch.track.applyConstraints(torchConstraints(on))
       .then(() => setTorch((t) => (t && t.track === torch.track ? { ...t, on } : t)))
       .catch(() => setTorch(null))
   }
+
+  // What AutoLight says, done with the torch as it is now (a ref, as the reading loop outlives renders).
+  const lightAction = useRef<(light: LightReading) => void>(() => {})
+  useEffect(() => {
+    lightAction.current = (light) => {
+      const action = autoLight.current.onLook(light, performance.now(), torch?.on === true, torch !== null)
+      const turn = (on: boolean) => torch?.track.applyConstraints(torchConstraints(on))
+        .then(() => setTorch((t) => (t && t.track === torch.track ? { ...t, on } : t)))
+        .catch(() => setTorch(null))
+      if (action === 'torch-on') { void turn(true); setStatus('Dim here — the light’s on. Tap the light to turn it off.') }
+      else if (action === 'torch-off') { void turn(false); setStatus('The light was glaring on the card — turned it off. Tilt the card a little if it’s still hard to read.') }
+      else if (action === 'glare-hint') setStatus('Glare on the card — tilt it a little away from the light.')
+      else if (action === 'dark-hint') setStatus(torch ? 'Too dark to read well — find more light, or turn on the light.' : 'Too dark to read well — find more light.')
+    }
+  }, [torch])
 
   return (
     <>
@@ -1473,6 +1659,8 @@ export function ScanPage() {
             money={money}
             onOpen={() => navigate(`/card/${encodeURIComponent(panelRow.card.name)}?id=${panelRow.card.id}`)}
             onChangePrinting={() => setPickingArt(panelRow)}
+            versions={versions[panelRow.id]}
+            onPickVersion={(alt) => void pickVersion(panelRow.id, alt)}
             onUndo={() => undoScan(panelRow)}
             onFoil={() => toggleFoil(panelRow.id)}
           />
