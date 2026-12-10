@@ -21,6 +21,7 @@ import {
 } from '../collection/storagePlaces'
 import { hasRule, holdsOf, misfits, moveMisfit, placeRules, ruleCardOf, rulesLine, sortedForRule, type Misfit } from '../collection/storageRules'
 import { MisfitsDialog } from '../collection/StorageRulesUi'
+import { ImportCardsDialog } from '../collection/CardListDialogs'
 import { entryFactsOf } from '../collection/storageRulesView'
 import { BinderList, BinderPagesView } from '../collection/BinderPagesView'
 import { binderPockets, closeGapsMoves, fitSteps, looseCopies, relocate, undoMoves, type PocketMove } from '../collection/binderPages'
@@ -87,6 +88,8 @@ export function PlacePage() {
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  // Import a list or CSV into the place (importIntoPlace.ts).
+  const [importing, setImporting] = useState(false)
   const [params, setParams] = useSearchParams()
   const [listView, setListView] = useState(false)
   const [checking, setChecking] = useState(false)
@@ -352,12 +355,14 @@ export function PlacePage() {
             { label: 'Change place', icon: 'edit', detail: 'Its name, what it is, where it sits', onClick: () => setEditing(true) },
             { label: 'New place inside', icon: 'add', detail: `A box or binder in ${place.name}`, onClick: () => setAdding(true) },
             { label: 'Change size', icon: 'inventory_2', detail: place.kind === 'BINDER' ? 'Its pages, for how full it is' : 'The cards it holds, for how full it is', onClick: () => setSizing(true) },
+            { label: 'Import a list or CSV', icon: 'playlist_add', detail: 'From ManaBox, Moxfield and the like — each card put away here', onClick: () => setImporting(true) },
             { label: 'Lend cards from here', icon: 'handshake', detail: 'Tick the cards, then who has them', onClick: () => navigate(`/loans/lend?place=${encodeURIComponent(place.id)}`) },
             { label: 'Delete place', icon: 'delete', tone: 'danger', detail: 'Its cards stay in your collection, with no place', onClick: () => setDeleting(true) },
           ]}
           onClose={() => setMore(false)}
         />
       )}
+      {importing && <ImportCardsDialog intoPlace={place} onDismiss={() => setImporting(false)} />}
       {checking && (
         <ActionSheet
           title={`Check ${place.name}`}

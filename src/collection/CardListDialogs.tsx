@@ -5,9 +5,10 @@ import { Icon } from '../components/Icon'
 import { PillChip } from '../components/kit'
 import { getCardsByIds } from '../api/scryfall'
 import { useSync } from '../sync/SyncContext'
-import { UNSORTED_COLLECTION_ID, type Collection, type CollectionEntry } from '../types/models'
+import { UNSORTED_COLLECTION_ID, type Collection, type CollectionEntry, type StoragePlace } from '../types/models'
 import { buildCardListCsv, buildCardListText, parseCardList } from './cardListText'
 import { resolveCardList, type ImportResult } from './importCards'
+import { importIntoPlace, placeImportCards, placeImportNote, placeImportTotal } from './importIntoPlace'
 import { applyImportedPlaces, locationCounts, locationKey, suggestTargets, type LocationCount, type PlaceTarget } from './importPlaces'
 import { placesOf, placeTree } from './storagePlaces'
 import { noteImport } from './upkeepStore'
@@ -102,18 +103,20 @@ export function ExportCollectionDialog({ collection, onDismiss, title = 'Export 
   )
 }
 
-type Stage = { kind: 'edit' } | { kind: 'working'; done: number; total: number } | { kind: 'done'; added: number; foils: number; result: ImportResult }
+type Stage = { kind: 'edit' } | { kind: 'working'; done: number; total: number } | { kind: 'done'; added: number; foils: number; result: ImportResult; note?: string }
 
 /**
  * Adds a list of cards from another app — pasted, or a .txt/.csv file — to a binder. With no
  * [collection], the cards go to a new binder (named here) or — "No binder" — the Unsorted pile,
  * to be sorted into binders later.
  */
-export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNewBinder = true }: {
+export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNewBinder = true, intoPlace }: {
   collection?: Collection
   onDismiss: () => void
   onCreated?: (id: string) => void
   startInNewBinder?: boolean
+  /** Import into this storage place (importIntoPlace.ts): every card goes here, so a CSV's location column is left aside. */
+  intoPlace?: StoragePlace
 }) {
   const { collections, createCollection, importIntoCollection, changeStorage } = useSync()
   const [newBinder, setNewBinder] = useState(startInNewBinder)
@@ -136,6 +139,26 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
     setStage({ kind: 'working', done: 0, total: parsed.lines.length })
     try {
       const result = await resolveCardList(parsed.lines, (done, total) => setStage({ kind: 'working', done, total }))
+      if (intoPlace) {
+        // Each copy put away into the place as if scanned there; what it did is worked out on the
+        // collection as it is now, and the same change saved.
+        const cards = placeImportCards(result)
+        const facts = new Map(cards.map((c) => [c.cardId, c.facts ?? null]))
+        const factsOf = (e: CollectionEntry) => facts.get(e.scryfallId) ?? null
+        const { counts: did } = importIntoPlace(collections, intoPlace.id, cards, factsOf)
+        if (cards.length > 0) {
+          changeStorage((c) => importIntoPlace(c, intoPlace.id, cards, factsOf).collections)
+          countAction('cards_imported')
+        }
+        setStage({
+          kind: 'done',
+          added: placeImportTotal(did),
+          foils: result.cards.reduce((n, c) => n + c.foilQuantity, 0),
+          result,
+          note: placeImportNote(did, intoPlace.name),
+        })
+        return
+      }
       if (result.cards.length > 0) {
         const targetId = collection?.id ?? (newBinder ? createCollection(name.trim() || 'Imported', 'OWNED').id : UNSORTED_COLLECTION_ID)
         importIntoCollection(targetId, result.cards)
@@ -163,9 +186,9 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
   if (stage.kind === 'done') {
     return (
       <Dialog title="Import finished" onDismiss={onDismiss} actions={<button type="button" className="btn gold" onClick={onDismiss}>Done</button>}>
-        <p style={{ marginTop: 0 }}>
+        {stage.note ? <p style={{ marginTop: 0 }}>{stage.note}</p> : <p style={{ marginTop: 0 }}>
           Added <b>{stage.added}</b> {stage.added === 1 ? 'card' : 'cards'}{stage.foils > 0 ? ` (${stage.foils} foil)` : ''} to {collection?.name ?? (newBinder ? name.trim() || 'Imported' : 'your collection (No binder)')}.
-        </p>
+        </p>}
         {stage.result.missing.length > 0 && (
           <>
             <p className="muted">Couldn't find {stage.result.missing.length === 1 ? 'this one' : `these ${stage.result.missing.length}`}:</p>
@@ -179,12 +202,12 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
   const working = stage.kind === 'working'
   return (
     <Dialog
-      title={collection ? `Import into ${collection.name}` : 'Import list'}
+      title={intoPlace ? `Import into ${intoPlace.name}` : collection ? `Import into ${collection.name}` : 'Import list'}
       onDismiss={() => { if (!working) onDismiss() }}
       actions={
         <>
           <button type="button" className="btn line" onClick={onDismiss} disabled={working}>Cancel</button>
-          <button type="button" className="btn gold" disabled={working || parsed.lines.length === 0 || (!collection && newBinder && !name.trim())} onClick={() => void run()}>
+          <button type="button" className="btn gold" disabled={working || parsed.lines.length === 0 || (!collection && !intoPlace && newBinder && !name.trim())} onClick={() => void run()}>
             {working ? `Finding cards… ${stage.done}/${stage.total}` : count > 0 ? `Import ${count} ${count === 1 ? 'card' : 'cards'}` : 'Import'}
           </button>
         </>
@@ -193,16 +216,21 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
       <p className="muted" style={{ marginTop: 0 }}>
         Paste a list — one card per line, like <code>4 Lightning Bolt</code> or <code>1 Sol Ring (CMR) 472 *F*</code> — or choose a .txt or .csv export from ManaBox, Moxfield, Archidekt, Deckbox, TCGplayer or Dragon Shield.
       </p>
-      {!collection && (
+      {intoPlace && (
+        <p className="dim" style={{ marginTop: 0 }}>
+          Every card goes into {intoPlace.name}, as if you'd scanned it there: copies you own with no place are given it, copies elsewhere move here, and cards you don't own yet are added.
+        </p>
+      )}
+      {!collection && !intoPlace && (
         <div className="chips wrap" style={{ marginBottom: 10 }}>
           <PillChip label="No binder" selected={!newBinder} onClick={() => setNewBinder(false)} className="on-g2" />
           <PillChip label="New binder" selected={newBinder} onClick={() => setNewBinder(true)} className="on-g2" />
         </div>
       )}
-      {!collection && !newBinder && (
+      {!collection && !intoPlace && !newBinder && (
         <p className="dim" style={{ marginTop: 0 }}>Cards go into No binder, on the Collection page. Move them into binders whenever you like.</p>
       )}
-      {!collection && newBinder && (
+      {!collection && !intoPlace && newBinder && (
         <>
           <label className="field-label" htmlFor="import-name" style={{ marginTop: 0 }}>Binder name</label>
           <input id="import-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. My collection" disabled={working} />
@@ -230,10 +258,10 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
           if (!f) return
           if (f.size > 5 * 1024 * 1024) { setError('That file is too big (5 MB at most).'); return }
           setText(await f.text())
-          if (!collection && newBinder && !name.trim()) setName(f.name.replace(/\.[^.]+$/, ''))
+          if (!collection && !intoPlace && newBinder && !name.trim()) setName(f.name.replace(/\.[^.]+$/, ''))
         }}
       />
-      {counts.length > 0 && (
+      {counts.length > 0 && !intoPlace && (
         <ImportPlaces counts={counts} targets={targets} disabled={working} onPick={(key, t) => setPicked((m) => new Map(m).set(key, t))} />
       )}
       {error && <div className="notice warn" style={{ marginTop: 10 }}>{error}</div>}
