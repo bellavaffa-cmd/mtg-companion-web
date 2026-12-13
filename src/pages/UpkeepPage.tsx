@@ -41,7 +41,7 @@ export function UpkeepPage() {
       <PageHeader title="Upkeep" onBack={back} />
       <div className="content-scroll pull-page">
         <div className="storage-progress upkeep-head">
-          <div className="upkeep-big"><b>{report.percent}%</b><span>of copies have a place</span></div>
+          <div className="upkeep-big"><b>{report.percent}%</b><span>of copies have a location</span></div>
           <div className="storage-bar"><div style={{ width: `${Math.round(share * 100)}%` }} /></div>
           <div className="storage-progress-h">{upkeepHeadline(report.items.length)}</div>
         </div>

@@ -243,7 +243,7 @@ test('the goals the Goals need pile goes by: open ones missing something, most n
   assert.deepEqual(reasonsFor(ctx, { name: 'Grim Cellar', scryfallId: 'd2', foil: true }, []).map(reasonLine), ['GOAL · DUSKMOURN UNCOMMONS'])
 })
 
-test('filing the Goals need pile: into the goal’s set binder, else no place — or where the recipe says', () => {
+test('filing the Goals need pile: into the goal’s set binder, else no location — or where the recipe says', () => {
   const dsk: StoragePlace = { id: 'dsk', name: 'Duskmourn', kind: 'BINDER', sortRule: 'SET', createdAt: 2 }
   const box: StoragePlace = { id: 'box', name: 'Goal box', kind: 'BOX', createdAt: 3 }
   const cols: Collection[] = [{ ...pile(), storagePlaces: [dsk, box] }]
@@ -257,7 +257,7 @@ test('filing the Goals need pile: into the goal’s set binder, else no place �
   const scans = [scan('s1', 'Grim Cellar', 'dsk'), scan('s2', 'Steam Vents')]
   assert.deepEqual(scans.map((s) => binderFiledInto(recipe, s)), ['dsk', null])
   let filed = fileRecipe(cols, recipe, d, scans)
-  assert.deepEqual(filed.steps.map((s) => `${s.scan.name} → ${s.to}`), ['Grim Cellar → Duskmourn', 'Steam Vents → No place yet'])
+  assert.deepEqual(filed.steps.map((s) => `${s.scan.name} → ${s.to}`), ['Grim Cellar → Duskmourn', 'Steam Vents → No location yet'])
   recipe = withGoTo(recipe, 'S:GOALS', 'box')
   assert.equal(binderFiledInto(recipe, scans[0]), null)
   filed = fileRecipe(cols, recipe, d, scans)
@@ -274,7 +274,7 @@ test('saving and deleting recipes on the Unsorted pile', () => {
   assert.deepEqual(recipesOf(deleteRecipe(cols, 'a')).map((r) => r.id), ['b'])
 })
 
-test('filing: binder gaps into their binder, deck needs with no place, the rest by rule or where the recipe says', () => {
+test('filing: binder gaps into their binder, deck needs with no location, the rest by rule or where the recipe says', () => {
   const red: StoragePlace = { id: 'red', name: 'Red box', kind: 'BOX', sortRule: 'COLOUR', sections: ['Blue', 'Red'], createdAt: 1 }
   const dsk: StoragePlace = { id: 'dsk', name: 'Duskmourn', kind: 'BINDER', sortRule: 'SET', createdAt: 2 }
   const trade: StoragePlace = { id: 'trade', name: 'Trade binder', kind: 'BINDER', createdAt: 3 }
@@ -299,7 +299,7 @@ test('filing: binder gaps into their binder, deck needs with no place, the rest 
   ]
   const filed = fileRecipe(cols, recipe, d, scans)
   assert.equal(filed.added, 4)
-  assert.deepEqual(filed.steps.map((s) => `${s.scan.name} → ${s.to}`), ['Shock → Red box › Red', 'Goblin Chieftain → No place yet', 'Unholy Annex → Duskmourn', 'Lightning Bolt → Trade binder'])
+  assert.deepEqual(filed.steps.map((s) => `${s.scan.name} → ${s.to}`), ['Shock → Red box › Red', 'Goblin Chieftain → No location yet', 'Unholy Annex → Duskmourn', 'Lightning Bolt → Trade binder'])
   const entries = filed.collections.find(isUnsorted)!.entries
   assert.deepEqual(entries.map((e) => `${e.name} ${e.quantity} ${(e.places ?? []).map((p) => p.placeId + (p.section ? `:${p.section}` : '')).join(',')}`).sort(), [
     'Goblin Chieftain 1 ', 'Lightning Bolt 1 trade', 'Shock 1 red:Red', 'Unholy Annex 1 dsk',

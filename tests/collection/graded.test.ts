@@ -33,14 +33,14 @@ const deck = (cards: { id: string; name: string; qty: number }[]): Deck => norma
 
 const COLS = [pile([]), binder([entry('sheo', 'Sheoldred, the Apocalypse', 1, 0, [at('red', 1)])])]
 
-test("the raw copies that could be graded: a line per place, and the ones with no place", () => {
+test("the raw copies that could be graded: a line per location, and the ones with no location", () => {
   const cols = [pile([]), binder([entry('sheo', 'Sheoldred, the Apocalypse', 3, 1, [at('red', 1)])])]
   assert.deepEqual(rawSources(cols, 'Sheoldred, the Apocalypse').map((s) => `${s.label} ×${s.qty}`), [
-    'Red box ×1', 'No place yet (Rares) ×2', 'No place yet (Rares) · foil ×1',
+    'Red box ×1', 'No location yet (Rares) ×2', 'No location yet (Rares) · foil ×1',
   ])
 })
 
-test('marking a copy graded takes it out of its binder and off its place', () => {
+test('marking a copy graded takes it out of its binder and off its location', () => {
   const src = rawSources(COLS, 'Sheoldred, the Apocalypse')[0]
   const after = markGraded(COLS, src, slab())
   assert.equal(after.find((c) => c.id === 'b1')!.entries.length, 0)
@@ -67,7 +67,7 @@ test("a graded copy doesn't fill a deck slot, count as owned for sorting, or as 
   assert.equal(spares(markGraded(extra, rawSources(extra, 'Sheoldred, the Apocalypse')[0], slab()), [], 2).length, 0)
 })
 
-test('out of its slab it is a raw copy again, in its binder and its place', () => {
+test('out of its slab it is a raw copy again, in its binder and its location', () => {
   const graded = markGraded(COLS, rawSources(COLS, 'Sheoldred, the Apocalypse')[0], slab())
   const back = backToRaw(graded, 'g1')
   assert.deepEqual(gradedOf(back), [])
@@ -87,7 +87,7 @@ test("on the card's Where it is: the slab, where it is and its cert", () => {
   const cols = [pile([], [slab(), slab({ id: 'g2', company: 'OTHER', companyName: 'ACE', grade: '9', cert: undefined, placeId: undefined, valueUsd: undefined })])]
   assert.deepEqual(gradedWhere(cols, 'Sheoldred, the Apocalypse'), [
     { id: 'g1', title: 'PSA 10', detail: 'Safe, study › Slabs · cert 12345678', valueUsd: 450, placeId: 'safe' },
-    { id: 'g2', title: 'ACE 9', detail: 'No place yet', valueUsd: null, placeId: null },
+    { id: 'g2', title: 'ACE 9', detail: 'No location yet', valueUsd: null, placeId: null },
   ])
 })
 

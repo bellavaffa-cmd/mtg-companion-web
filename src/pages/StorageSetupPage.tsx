@@ -48,7 +48,7 @@ export function StorageSetupPage() {
           {step === 1 && (
             <>
               <h2>What do you keep your cards in?</h2>
-              <p className="muted">Rough numbers are fine. You can add, rename and move places later.</p>
+              <p className="muted">Rough numbers are fine. You can add, rename and move locations later.</p>
               <CountRow icon={PLACE_ICONS.BINDER} title="Binders" detail={`${counts.pockets} per page`} value={counts.binders}
                 onDetail={() => set({ pockets: nextPockets(counts.pockets) })} onValue={(binders) => set({ binders })} />
               <CountRow icon={PLACE_ICONS.BOX} title="Bulk boxes" detail={counts.boxRule ? SORT_RULE_SHORT[counts.boxRule] : 'not sorted'} value={counts.boxes}
@@ -78,16 +78,16 @@ export function StorageSetupPage() {
               ))}
               <div className="place-actions">
                 <button type="button" className="btn line" onClick={() => setStep(1)}>Back</button>
-                <button type="button" className="btn gold" onClick={make}>Make {drafts.length} {drafts.length === 1 ? 'place' : 'places'}</button>
+                <button type="button" className="btn gold" onClick={make}>Make {drafts.length} {drafts.length === 1 ? 'location' : 'locations'}</button>
               </div>
             </>
           )}
           {step === 3 && (
             <>
               <h2>Labels, then put cards away</h2>
-              <p className="muted">Print a label for each place and stick it on. Then put cards away one box at a time: scan each card as it goes in.</p>
+              <p className="muted">Print a label for each location and stick it on. Then put cards away one box at a time: scan each card as it goes in.</p>
               <div className="storage-progress">
-                <div className="storage-progress-h">{placedPercent(summary)}% of copies have a place</div>
+                <div className="storage-progress-h">{placedPercent(summary)}% of copies have a location</div>
                 <div className="storage-bar"><div style={{ width: `${summary.total > 0 ? Math.round((summary.placed / summary.total) * 100) : 0}%` }} /></div>
                 <span className="dim" style={{ fontSize: 12.5 }}>{summary.placed} of {summary.total} · {summary.unplaced} to go</span>
               </div>

@@ -25,7 +25,7 @@ const red = place('red', { name: 'Red box', parentId: 'shelf', note: 'Bulk', sor
 const trade = place('trade', { name: 'Trade binder', kind: 'BINDER', parentId: 'shelf', createdAt: 3 })
 const PLACES = [shelf, red, trade]
 
-test('places nest: the tree, paths, and nothing moved inside itself', () => {
+test('locations nest: the tree, paths, and nothing moved inside itself', () => {
   assert.deepEqual(placeTree(PLACES).map((n) => `${n.depth}:${n.place.id}`), ['0:shelf', '1:red', '1:trade'])
   assert.equal(placePath(PLACES, 'red'), 'Shelf, study › Red box')
   assert.deepEqual([...placeAndInside(PLACES, 'shelf')].sort(), ['red', 'shelf', 'trade'])
@@ -38,13 +38,13 @@ test('places nest: the tree, paths, and nothing moved inside itself', () => {
   assert.equal(placeTree(loop).length, 2)
 })
 
-test('a place says what it is', () => {
+test('a location says what it is', () => {
   assert.equal(placeSubtitle(red), 'Bulk · by colour · A–Z')
   assert.equal(placeSubtitle(trade), 'Binder · 9 per page')
   assert.equal(placeSubtitle(place('x', { kind: 'DECK_BOX' })), 'Deck box')
 })
 
-test('places are kept on the Unsorted pile', () => {
+test('locations are kept on the Unsorted pile', () => {
   const out = withPlaceList([binder('b1', [])], PLACES)
   assert.deepEqual(placesOf(out).map((p) => p.id), ['shelf', 'red', 'trade'])
   assert.equal(out.find((c) => c.id === 'unsorted')?.storagePlaces?.length, 3)
@@ -57,7 +57,7 @@ test('never more placed than the copies, plain and foil apart; the first lines k
   assert.deepEqual(unplacedCopies(entry('bolt', 3, 1, [at('red', 2)])), { plain: 1, foil: 1 })
 })
 
-test('giving copies a place, moving them and taking it away', () => {
+test('giving copies a location, moving them and taking it away', () => {
   let e = entry('bolt', 3, 0)
   e = placeCopies(e, { placeId: 'red', section: 'Red' }, 2, false).entry
   assert.deepEqual(e.places, [at('red', 2, { section: 'Red' })])
@@ -71,13 +71,13 @@ test('giving copies a place, moving them and taking it away', () => {
   assert.deepEqual(e.places, [])
 })
 
-test('copies moving to another binder take their places, the unplaced ones first', () => {
+test('copies moving to another binder take their locations, the unplaced ones first', () => {
   const e = entry('bolt', 4, 0, [at('red', 2), at('trade', 1)])
   assert.deepEqual(splitPlaces(e, 1, 0), { staying: [at('red', 2), at('trade', 1)], going: [] })
   assert.deepEqual(splitPlaces(e, 3, 0), { staying: [at('red', 1)], going: [at('red', 1), at('trade', 1)] })
 })
 
-test('how much has a place: places, deck boxes and loans', () => {
+test('how much has a place: locations, deck boxes and loans', () => {
   const collections = [
     pile([entry('bolt', 3, 0, [at('red', 2)]), entry('lent', 2, 0, undefined, { userTags: ['lent to Sam'] })], PLACES),
     binder('b1', [entry('ring', 1, 0, [at('trade', 1), at('gone', 1)]), entry('elf', 2)]),
@@ -91,7 +91,7 @@ test('how much has a place: places, deck boxes and loans', () => {
   assert.deepEqual(s, { total: 12, placed: 9, unplaced: 3, inDecks: 4, lent: 2, own: { red: 2, trade: 1 } })
 })
 
-test('where a card is: places with their spot, decks, loans and no place yet', () => {
+test('where a card is: locations with their spot, decks, loans and no location yet', () => {
   const collections = [
     pile([entry('bolt-a', 2, 1, [at('red', 2, { section: 'Red' }), at('trade', 1, { foil: true, page: 3, slot: 5 })], { name: 'Lightning Bolt' })], PLACES),
     binder('Rares', [entry('bolt-b', 1, 0, undefined, { name: 'Lightning Bolt' })]),
@@ -103,7 +103,7 @@ test('where a card is: places with their spot, decks, loans and no place yet', (
     ['place', 'Red box › Red', 'Shelf, study · around “L”', 2],
     ['place', 'Trade binder', 'Shelf, study · Page 3, slot 5 · foil', 1],
     ['deck', 'Deck: Krenko goblins', 'In its deck box', 1],
-    ['none', 'No place yet', 'In Rares', 1],
+    ['none', 'No location yet', 'In Rares', 1],
   ])
 })
 
@@ -138,7 +138,7 @@ test("a box's sections: its own in order, then others used, then copies in none"
 
 const newEntry = (id: string, name = id): CollectionEntry => ({ scryfallId: id, name, imageUrl: null, quantity: 0, foilQuantity: 0 })
 
-test('putting away: a copy with no place first, the Unsorted pile before binders', () => {
+test('putting away: a copy with no location first, the Unsorted pile before binders', () => {
   const collections = [binder('b1', [entry('bolt', 1)]), pile([entry('bolt', 1)], PLACES)]
   const out = putAway(collections, { id: 'bolt', name: 'bolt' }, { placeId: 'red', section: 'Red' }, newEntry('bolt'))
   assert.equal(out.result, 'placed')
@@ -180,14 +180,14 @@ test('putting away never takes a copy from a deck: a card only in a deck is a ne
   assert.equal(out.result, 'new')
 })
 
-test('deleting a place: its copies have no place, the places inside move up', () => {
+test('deleting a place: its copies have no location, the locations inside move up', () => {
   const collections = [pile([entry('bolt', 2, 0, [at('red', 1), at('shelf', 1)])], PLACES)]
   const out = deletePlace(collections, 'shelf')
   assert.deepEqual(placesOf(out).map((p) => [p.id, p.parentId ?? null]), [['red', null], ['trade', null]])
   assert.deepEqual(out[0].entries[0].places, [at('red', 1)])
 })
 
-test('merging places line by line: additions kept, removals stay, counts add up', () => {
+test('merging locations line by line: additions kept, removals stay, counts add up', () => {
   const base = [at('red', 1), at('trade', 1)]
   const mine = [at('red', 2), at('trade', 1), at('shelf', 1)]
   const theirs = [at('red', 2), at('box', 1)]
@@ -196,14 +196,14 @@ test('merging places line by line: additions kept, removals stay, counts add up'
   assert.equal(copyKey(at('red', 1, { foil: true, page: 2, slot: 3 })), 'red|foil||2|3')
 })
 
-test('merging the places themselves: fields go to whoever changed them, deletions stay', () => {
+test('merging the locations themselves: fields go to whoever changed them, deletions stay', () => {
   const base = [red, trade]
   const mine = [{ ...red, name: 'Big red box' }, trade, shelf]
   const theirs = [{ ...red, sortRule: 'NAME' as const }]
   assert.deepEqual(mergePlaceLists(base, mine, theirs, true), [{ ...red, name: 'Big red box', sortRule: 'NAME' }, shelf])
 })
 
-test('a binder merge keeps each side\'s places and no more than the copies', () => {
+test('a binder merge keeps each side\'s locations and no more than the copies', () => {
   const base = pile([entry('bolt', 2, 0, [at('red', 1)])], [red])
   const mine = pile([entry('bolt', 2, 0, [at('red', 2)])], [red, trade])
   const theirs = pile([entry('bolt', 1, 0, [at('red', 1)])], [red])
@@ -212,7 +212,7 @@ test('a binder merge keeps each side\'s places and no more than the copies', () 
   assert.deepEqual(merged.storagePlaces?.map((p) => p.id), ['red', 'trade'])
 })
 
-test('an older app\'s save, without the places, leaves them as they were', () => {
+test('an older app\'s save, without the locations, leaves them as they were', () => {
   const withPlaces = pile([entry('bolt', 2, 0, [at('red', 2)]), entry('elf', 1)], [red])
   // The older app dropped the keys and added a card.
   const older = pile([entry('bolt', 2), entry('elf', 1), entry('ring', 1)])
@@ -230,7 +230,7 @@ test('an older app\'s save, without the places, leaves them as they were', () =>
   assert.equal(keepPlacesFromOlderApp(withPlaces, cleared), cleared)
 })
 
-test('the Place filter: places holding copies, with the places they sit in, and copies with none', () => {
+test('the Location filter: locations holding copies, with the locations they sit in, and copies with none', () => {
   assert.deepEqual(placeFactsOf(entry('bolt', 3, 0, [at('red', 1), at('gone', 1)]), PLACES), { places: ['shelf', 'red'], unplaced: 2 })
   assert.deepEqual(placeFactsOf(entry('lent', 2, 0, undefined, { userTags: ['Lent to Sam'] }), PLACES), { places: [], unplaced: 0 })
   assert.deepEqual(placedCopies(entry('x', 1, 0, [at('red', 5)])), [at('red', 1)])

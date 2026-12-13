@@ -77,7 +77,7 @@ test('at most one cue per 250 ms: a higher one waits for its turn, the rest are 
   assert.deepEqual(l.offer(cue('common'), 100), { kind: 'drop' }, 'a second tick inside the gap is dropped')
   assert.deepEqual(l.offer(cue('rare'), 120), { kind: 'later', at: CUE_GAP_MS })
   assert.deepEqual(l.offer(cue('uncommon'), 150), { kind: 'drop' }, 'lower than the one waiting')
-  assert.deepEqual(l.offer(cue('mythic'), 200), { kind: 'later', at: CUE_GAP_MS }, 'a higher one takes its place')
+  assert.deepEqual(l.offer(cue('mythic'), 200), { kind: 'later', at: CUE_GAP_MS }, 'a higher one takes its location')
   assert.equal(l.due(240), null, 'not yet')
   assert.deepEqual(l.due(250), cue('mythic'))
   assert.equal(l.due(260), null, 'played once')

@@ -61,7 +61,7 @@ time('dashboardOf', () => dashboardOf(all, byId))
 time('storageSummary', () => storageSummary(lib.collections, lib.decks))
 time('upkeep', () => upkeep({ collections: lib.collections, decks: lib.decks, now: 1_790_000_000_000, today: '2026-10-07', utc: true }))
 const priceOf = (id: string) => { const c = byId.get(id); return c ? { set: c.set!, number: c.collector_number!, usd: Number(c.prices?.usd ?? 0) || null, usdFoil: Number(c.prices?.usd_foil ?? 0) || null } : undefined }
-time('value by place (valueRows + valueGroups)', () => valueGroups(valueRows(lib.collections, lib.decks, priceOf), lib.collections))
+time('value by location (valueRows + valueGroups)', () => valueGroups(valueRows(lib.collections, lib.decks, priceOf), lib.collections))
 time('spares', () => spares(lib.collections, lib.decks))
 time('spreadThin', () => spreadThin(lib.collections, lib.decks))
 time('keepUserTags (every edit)', () => keepUserTags(lib), 1)

@@ -82,5 +82,5 @@ export function PutAwayCard({ name, scryfallId, count, onClose }: { name: string
     })
     if (moved > 0) recordMoves([putAwayMove(Date.now(), { name, scryfallId }, moved, { id: place.id, name: place.name }, null)])
   }
-  return <PlacePicker title={`Give ${name} a place`} onPick={give} onClose={onClose} />
+  return <PlacePicker title={`Give ${name} a location`} onPick={give} onClose={onClose} />
 }

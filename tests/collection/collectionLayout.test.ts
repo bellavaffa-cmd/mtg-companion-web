@@ -71,15 +71,15 @@ test('old routes map onto the four tabs', () => {
   assert.deepEqual(COLLECTION_TABS.map((t) => TAB_LABELS[t]), ['Cards', 'Binders', 'Storage', 'Wishlist'])
 })
 
-test("a printing's chips: places, decks, loans, no place", () => {
+test("a printing's chips: locations, decks, loans, no location", () => {
   const opt = chipsOf('opt')
-  assert.deepEqual(opt.map(chipText), ['Blue box › Instants ×2', 'Trade binder ×1', 'Talrand deck ×1', 'Lent to Sam ×1', 'No place yet · Put away'])
+  assert.deepEqual(opt.map(chipText), ['Blue box › Instants ×2', 'Trade binder ×1', 'Talrand deck ×1', 'Lent to Sam ×1', 'No location yet · Put away'])
   assert.deepEqual(opt.map(chipDescription), [
     'Stored in Blue box, Instants section, 2 copies',
     'Stored in Trade binder, page 3, 1 copy',
     'In Talrand deck, 1 copy',
     'Lent to Sam, 1 copy',
-    'No place yet, 1 copy. Put away',
+    'No location yet, 1 copy. Put away',
   ])
   assert.equal(opt[0].placeId, 'blue')
   assert.equal(opt[0].section, 'Instants')
@@ -87,7 +87,7 @@ test("a printing's chips: places, decks, loans, no place", () => {
   assert.equal(opt[2].deckId, 'talrand')
   // A copy tagged "lent …" with no loan is lent out, not unplaced.
   assert.deepEqual(chipsOf('elf').map(chipText), ['Lent out ×1'])
-  assert.deepEqual(chipsOf('bolt').map(chipText), ['No place yet · Put away'])
+  assert.deepEqual(chipsOf('bolt').map(chipText), ['No location yet · Put away'])
   assert.deepEqual(chipsOf('ring').map(chipText), ['Blue box › Artifacts ×1', 'Talrand deck ×1'])
   // The wishlist's cards aren't owned; a slab has no chip.
   assert.equal(index.has('mox'), false)
@@ -96,25 +96,25 @@ test("a printing's chips: places, decks, loans, no place", () => {
 
 test('a row shows two chips then +N, the amber one always', () => {
   const { shown, more } = shownChips(chipsOf('opt'))
-  assert.deepEqual(shown.map(chipText), ['Blue box › Instants ×2', 'No place yet · Put away'])
+  assert.deepEqual(shown.map(chipText), ['Blue box › Instants ×2', 'No location yet · Put away'])
   assert.equal(more, 3)
   const ring = shownChips(chipsOf('ring'))
   assert.equal(ring.shown.length, 2)
   assert.equal(ring.more, 0)
-  assert.equal(moreChipsDescription(3), '3 more places')
-  assert.equal(moreChipsDescription(1), '1 more place')
+  assert.equal(moreChipsDescription(3), '3 more locations')
+  assert.equal(moreChipsDescription(1), '1 more location')
   assert.deepEqual(shownChips([]), { shown: [], more: 0 })
 })
 
 test("a binder entry's own chips", () => {
   const byId = new Map(placesList.map((p) => [p.id, p]))
   const lent = lentByEntry(lentCopies(library, [talrand]))
-  assert.deepEqual(entryChips('unsorted', pile.entries[0], byId, lent).map(chipText), ['Blue box › Instants ×2', 'No place yet · Put away'])
+  assert.deepEqual(entryChips('unsorted', pile.entries[0], byId, lent).map(chipText), ['Blue box › Instants ×2', 'No location yet · Put away'])
   assert.deepEqual(entryChips('trades', trades.entries[0], byId, lent).map(chipText), ['Trade binder ×1'])
   assert.deepEqual(entryChips('x', entry('z', 'Z', 0), byId, lent), [])
 })
 
-test('group by set, binder and place', () => {
+test('group by set, binder and location', () => {
   const cards = ['opt', 'bolt', 'ring', 'elf']
   const sets: Record<string, { code: string; name: string }> = { opt: { code: 'm19', name: 'Core Set 2019' }, bolt: { code: 'm10', name: 'Magic 2010' }, ring: { code: 'c21', name: '' } }
   const bySet = groupLayout(cards, (c) => setKeys(sets[c]), 'Set not known yet', (code) => (code === 'm19' ? setGroupDetail(41, 92) : setGroupDetail(1, 0)))
@@ -125,7 +125,7 @@ test('group by set, binder and place', () => {
   assert.deepEqual(bySet[3].items, ['elf'])
 
   const byPlace = groupLayout(cards, (c) => placeKeys(chipsOf(c)), NO_PLACE_TITLE)
-  assert.deepEqual(byPlace.map((g) => g.title), ['Blue box', 'Lent out', 'Talrand deck', 'Trade binder', 'No place yet'])
+  assert.deepEqual(byPlace.map((g) => g.title), ['Blue box', 'Lent out', 'Talrand deck', 'Trade binder', 'No location yet'])
   assert.deepEqual(byPlace[0].items, ['opt', 'ring'])
   assert.deepEqual(byPlace[1].items, ['opt', 'elf'])
   assert.deepEqual(byPlace[4].items, ['opt', 'bolt'])
@@ -151,16 +151,16 @@ test('quick filters', () => {
   assert.deepEqual(kept(null), cards.map((c) => c.scryfallId))
   assert.equal(quickCount('noplace', cards, sets), 2)
   assert.equal(quickOf('sale'), 'sale')
-  assert.deepEqual(QUICK_FILTERS.map((q) => QUICK_LABELS[q]), ['Lent out', 'For sale', 'No place yet', 'Graded'])
+  assert.deepEqual(QUICK_FILTERS.map((q) => QUICK_LABELS[q]), ['Lent out', 'For sale', 'No location yet', 'Graded'])
 })
 
-test('binders kept in places, places in binders, needs attention', () => {
+test('binders kept in locations, locations in binders, needs attention', () => {
   const known = new Set(placesList.map((p) => p.id))
   assert.equal(placesUsed(pile, known), 1)
   assert.equal(placesUsed(trades, known), 2)
-  assert.equal(keptInPlacesLine(2, 2), 'kept in 2 places')
-  assert.equal(keptInPlacesLine(1, 9), 'kept in 1 place')
-  assert.equal(keptInPlacesLine(0, 3), 'no place yet')
+  assert.equal(keptInPlacesLine(2, 2), 'kept in 2 locations')
+  assert.equal(keptInPlacesLine(1, 9), 'kept in 1 location')
+  assert.equal(keptInPlacesLine(0, 3), 'no location yet')
   assert.equal(keptInPlacesLine(0, 0), '')
   const byPlace = bindersByPlace(library)
   // The Unsorted pile isn't a binder: only Trades counts.
@@ -179,5 +179,5 @@ test('find anything chips say themselves the same way', () => {
   assert.equal(findChipDescription({ kind: 'place', label: 'Shelf', qty: 3 }), 'Stored in Shelf, 3 copies')
   assert.equal(findChipDescription({ kind: 'deck', label: 'Atraxa deck', qty: 1 }), 'In Atraxa deck, 1 copy')
   assert.equal(findChipDescription({ kind: 'lent', label: 'Lent to Sam', qty: 2 }), 'Lent to Sam, 2 copies')
-  assert.equal(findChipDescription({ kind: 'none', label: 'No place', qty: 1 }), 'No place yet, 1 copy')
+  assert.equal(findChipDescription({ kind: 'none', label: 'No location', qty: 1 }), 'No location yet, 1 copy')
 })

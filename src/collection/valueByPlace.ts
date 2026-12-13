@@ -87,7 +87,7 @@ export function valueRows(collections: Collection[], decks: Deck[], facts: (scry
       for (const foil of [false, true]) {
         const n = (foil ? free.foil - away.foil : free.plain - away.plain)
         if (n <= 0) continue
-        row({ ...base, foil, qty: n, kind: tagged ? 'lent' : 'none', group: tagged ? 'lent' : 'none', where: tagged ? 'Lent out' : 'No place yet', spot: '' })
+        row({ ...base, foil, qty: n, kind: tagged ? 'lent' : 'none', group: tagged ? 'lent' : 'none', where: tagged ? 'Lent out' : 'No location yet', spot: '' })
       }
     }
   }
@@ -114,7 +114,7 @@ export function valueRows(collections: Collection[], decks: Deck[], facts: (scry
   // Graded copies and sealed product, at the value entered; in their place, or with no place yet.
   const spotOf = (placeId: string | undefined) => (placeId && known.has(placeId)
     ? { kind: 'place' as const, group: placeId, where: pathOf(placeId) }
-    : { kind: 'none' as const, group: 'none', where: 'No place yet' })
+    : { kind: 'none' as const, group: 'none', where: 'No location yet' })
   for (const g of gradedOf(collections)) {
     const p = facts(g.scryfallId)
     rows.push({
@@ -158,7 +158,7 @@ export function valueGroups(rows: ValueRow[], collections: Collection[]): { grou
       const place = r.kind === 'place' ? places.find((p) => p.id === r.group) : undefined
       g = {
         key: r.group, kind: r.kind,
-        label: place?.name ?? (r.kind === 'decks' ? 'Deck boxes' : r.kind === 'lent' ? 'Lent out' : 'No place yet'),
+        label: place?.name ?? (r.kind === 'decks' ? 'Deck boxes' : r.kind === 'lent' ? 'Lent out' : 'No location yet'),
         detail: place ? parentsOf(places, place.id).map((p) => p.name).join(' › ') : '',
         usd: 0, copies: 0, sealed: 0,
       }

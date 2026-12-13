@@ -39,13 +39,13 @@ function lentToSam(): Collection[] {
   return lend(COLS, picks, sam)
 }
 
-test('what can be lent: a card from its places, decks and copies with no place — or everything in a place', () => {
+test('what can be lent: a card from its locations, decks and copies with no location — or everything in a location', () => {
   assert.deepEqual(lendSources(COLS, DECKS, { name: 'Lightning Bolt' }).map((s) => `${s.from} ×${s.qty}`), ['Red box › Red ×2', 'Unsorted ×1'])
   assert.deepEqual(lendSources(COLS, DECKS, { name: 'Sol Ring' }).map((s) => `${s.from} ×${s.qty}`), ['Atraxa deck ×1'])
   assert.deepEqual(lendSources(COLS, DECKS, { placeId: 'rares' }).map((s) => `${s.name} · ${s.from} ×${s.qty}`), ['The One Ring · Rares binder ×1'])
 })
 
-test('lending takes a copy off its place, notes where each came from, and counts it as lent out', () => {
+test('lending takes a copy off its location, notes where each came from, and counts it as lent out', () => {
   const cols = lentToSam()
   const loan = loansOf(cols)[0]
   assert.deepEqual(loan, {
@@ -64,7 +64,7 @@ test('lending takes a copy off its place, notes where each came from, and counts
   assert.equal(copiesOut(loan), 3)
   // The deck still lists Sol Ring, but it's lent out.
   assert.deepEqual(whereItIs(cols, DECKS, 'Sol Ring').lines.map((l) => `${l.title} · ${l.detail} ×${l.qty}`), ['Lent to Sam · From Atraxa deck ×1'])
-  assert.deepEqual(whereItIs(cols, DECKS, 'Lightning Bolt').lines.map((l) => `${l.title} ×${l.qty}`), ['Red box › Red ×1', 'Lent to Sam ×1', 'No place yet ×1'])
+  assert.deepEqual(whereItIs(cols, DECKS, 'Lightning Bolt').lines.map((l) => `${l.title} ×${l.qty}`), ['Red box › Red ×1', 'Lent to Sam ×1', 'No location yet ×1'])
   // A lent copy can't be lent again.
   assert.deepEqual(lendSources(cols, DECKS, { name: 'Lightning Bolt' }).map((s) => `${s.from} ×${s.qty}`), ['Red box › Red ×1', 'Unsorted ×1'])
   assert.deepEqual(lendSources(cols, DECKS, { name: 'Sol Ring' }), [])
@@ -86,7 +86,7 @@ test('getting some back, then the rest, puts each card where it came from', () =
   assert.equal(returnCards(all, 'L1', LENT_AT + 30), all)
 })
 
-test("a card whose place has gone comes back with no place", () => {
+test("a card whose location has gone comes back with no location", () => {
   const gone = deletePlace(lentToSam(), 'rares')
   const back = returnCards(gone, 'L1', LENT_AT + 10, [1, 0, 0])
   assert.deepEqual(back[0].entries.find((e) => e.scryfallId === 'ring')!.places, [])

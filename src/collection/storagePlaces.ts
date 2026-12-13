@@ -698,7 +698,7 @@ export function whereItIs(collections: Collection[], decks: Deck[], name: string
     lines.push({ kind: 'lent', title: `Lent to ${mine[0].loan.to}`, detail: `From ${from}`, qty: mine.reduce((n, l) => n + l.qty, 0), loanId: id })
   }
   if (tagged > 0) lines.push({ kind: 'lent', title: 'Lent out', detail: lentWords.charAt(0).toUpperCase() + lentWords.slice(1), qty: tagged })
-  if (none > 0) lines.push({ kind: 'none', title: 'No place yet', detail: `In ${noneIn.join(', ')}`, qty: none })
+  if (none > 0) lines.push({ kind: 'none', title: 'No location yet', detail: `In ${noneIn.join(', ')}`, qty: none })
   return { lines, total: lines.reduce((n, l) => n + l.qty, 0) }
 }
 
@@ -916,7 +916,7 @@ export function putAway(collections: Collection[], card: { id: string; name: str
       return {
         collections: mapEntry(collections, c.id, e.scryfallId, () => entry),
         result: 'placed',
-        label: isUnsorted(c) ? 'moved from No binder' : 'given a place',
+        label: isUnsorted(c) ? 'moved from No binder' : 'given a location',
         step: { collectionId: c.id, scryfallId: e.scryfallId, from: null, to: copyPlace(to, 1, f), added: false },
       }
     }
@@ -930,7 +930,7 @@ export function putAway(collections: Collection[], card: { id: string; name: str
       return {
         collections: mapEntry(collections, c.id, e.scryfallId, () => entry),
         result: 'moved',
-        label: `moved from ${byId.get(line.placeId)?.name ?? 'another place'}`,
+        label: `moved from ${byId.get(line.placeId)?.name ?? 'another location'}`,
         step: { collectionId: c.id, scryfallId: e.scryfallId, from: copyPlace(line, 1, f), to: copyPlace(to, 1, f), added: false },
       }
     }

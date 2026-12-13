@@ -676,7 +676,7 @@ export function cubeStatus(cube: Deck, collections: Collection[]): CubeCardStatu
     const loose = copies - placed
     if (loose > 0) {
       h.elsewhere += loose
-      const label = `No place (${c.id === UNSORTED_COLLECTION_ID ? NO_BINDER_TITLE : c.name})`
+      const label = `No location (${c.id === UNSORTED_COLLECTION_ID ? NO_BINDER_TITLE : c.name})`
       h.where.set(label, (h.where.get(label) ?? 0) + loose)
     }
   }

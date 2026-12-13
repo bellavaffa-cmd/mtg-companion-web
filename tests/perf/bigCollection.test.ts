@@ -27,7 +27,7 @@ const under = (label: string, limitMs: number, fn: () => unknown, runs = 2) => {
   assert.ok(ms < limitMs, `${label} took ${ms.toFixed(0)} ms (limit ${limitMs} ms)`)
 }
 
-test('the big collection is 25,000 copies of thousands of printings, in many places and decks', () => {
+test('the big collection is 25,000 copies of thousands of printings, in many locations and decks', () => {
   assert.equal(ownedCopies(lib), 25_000)
   assert.equal(all.length, PRINTINGS)
   assert.ok(placesOf(lib.collections).length >= 80)
@@ -54,12 +54,12 @@ test("the tag index answers what looking up each card's tags did", () => {
   for (const c of all.slice(0, 400)) assert.deepEqual(index.get(c.scryfallId) ?? [], userTagsOf(lib.decks, lib.collections, c.scryfallId))
 })
 
-test('Storage: summaries, upkeep and value by place stay quick', () => {
+test('Storage: summaries, upkeep and value by location stay quick', () => {
   under('storageSummary', 600, () => storageSummary(lib.collections, lib.decks))
   under('upkeep', 1200, () => upkeep({ collections: lib.collections, decks: lib.decks, now: 1_790_000_000_000, today: '2026-10-07', utc: true }))
   const byId = new Map(cards.map((c) => [c.id, c]))
   const priceOf = (id: string) => { const c = byId.get(id); return c ? { set: c.set!, number: c.collector_number!, usd: Number(c.prices?.usd) || null, usdFoil: Number(c.prices?.usd_foil) || null } : undefined }
-  under('value by place', 1200, () => valueGroups(valueRows(lib.collections, lib.decks, priceOf), lib.collections))
+  under('value by location', 1200, () => valueGroups(valueRows(lib.collections, lib.decks, priceOf), lib.collections))
 })
 
 test('every edit, and gathering thousands of cards, stay quick', () => {

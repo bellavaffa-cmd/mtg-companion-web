@@ -77,12 +77,12 @@ test('a session: copies scanned count as owned, and copies decks want are only w
 test("where a pile's cards go", () => {
   const bolt = { name: 'Lightning Bolt', colors: ['R'], typeLine: 'Instant' }
   assert.deepEqual(pileDestination(RULES[1], bolt, COLS), { spot: { placeId: 'red', section: 'Red' }, label: 'Red box › Red' })
-  assert.deepEqual(pileDestination(RULES[1], { name: 'Island', colors: [], typeLine: 'Basic Land — Island' }, COLS), { spot: null, label: 'No place yet' })
+  assert.deepEqual(pileDestination(RULES[1], { name: 'Island', colors: [], typeLine: 'Basic Land — Island' }, COLS), { spot: null, label: 'No location yet' })
   assert.deepEqual(pileDestination(RULES[0], bolt, COLS), { spot: { placeId: 'rares', page: 1, slot: 1 }, label: 'Rares binder' })
-  assert.deepEqual(pileDestination(RULES[3], bolt, COLS), { spot: null, label: 'No place yet' })
+  assert.deepEqual(pileDestination(RULES[3], bolt, COLS), { spot: null, label: 'No location yet' })
 })
 
-test('Done: every pile is filed — new cards added at their places', () => {
+test('Done: every pile is filed — new cards added at their locations', () => {
   const session: SortSession = {
     source: '', rules: RULES, newCards: true,
     scans: [scan('ring', 'The One Ring', 0), scan('bolt', 'Lightning Bolt', 1), scan('matron', 'Goblin Matron', 3), scan('ring', 'The One Ring', 0)],
@@ -90,7 +90,7 @@ test('Done: every pile is filed — new cards added at their places', () => {
   const filed = fileEveryPile(COLS, session)
   assert.equal(filed.added, 4)
   assert.deepEqual(filed.steps.map((s) => `${s.scan.name} → ${s.to}`), [
-    'The One Ring → Rares binder', 'Lightning Bolt → Red box › Red', 'Goblin Matron → No place yet', 'The One Ring → Rares binder',
+    'The One Ring → Rares binder', 'Lightning Bolt → Red box › Red', 'Goblin Matron → No location yet', 'The One Ring → Rares binder',
   ])
   const pile = filed.collections.find(isUnsorted)!
   assert.deepEqual(pile.entries.map((e) => `${e.name} ×${e.quantity} ${JSON.stringify(e.places ?? null)}`), [

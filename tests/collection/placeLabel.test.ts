@@ -13,7 +13,7 @@ const loose = place('loose', { name: 'Loose', createdAt: 0 })
 const PLACES = [shelf, red, loose]
 const ID = '3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b'
 
-test('a label holds a link to its place, and the scanners read it back', () => {
+test('a label holds a link to its location, and the scanners read it back', () => {
   assert.equal(placeLabelLink(ID), `https://manabind.com/place/${ID}`)
   assert.deepEqual(placeIdFromLabel(placeLabelLink(ID)), { id: ID, bare: false })
   assert.deepEqual(placeIdFromLabel(`  http://www.manabind.com/place/${ID}/?x=1 `), { id: ID, bare: false })

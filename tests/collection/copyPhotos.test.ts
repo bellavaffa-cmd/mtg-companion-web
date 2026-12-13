@@ -26,7 +26,7 @@ const COLS: Collection[] = [
 test('every copy one by one', () => {
   const copies = copiesOfCard(COLS, 'opt')
   assert.deepEqual(copies.map((c) => c.key), ['opt||1', 'opt||2', 'opt|foil|1', 'opt||3'])
-  assert.deepEqual(copies.map((c) => c.where), ['Red box › Blue', 'No place yet', 'Rares binder p2 s1', 'No place yet'])
+  assert.deepEqual(copies.map((c) => c.where), ['Red box › Blue', 'No location yet', 'Rares binder p2 s1', 'No location yet'])
   assert.deepEqual(copies.map((c) => c.placeId), ['red', null, 'rares', null])
   assert.deepEqual(copies.map((c) => c.collectionId), ['unsorted', 'unsorted', 'unsorted', 'stuff'])
   assert.equal(copies[0].condition, 'LP')

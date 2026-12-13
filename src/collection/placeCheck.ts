@@ -112,7 +112,7 @@ function elsewhere(collections: Collection[], decks: Deck[], scope: CheckScope, 
       if (!isCard(scan, c.entry.scryfallId, c.entry.name) || sameSection(c.line.section, scope.section)) continue
       if (scan.foil !== null && !!c.line.foil !== scan.foil) continue
       const place = byId.get(scope.placeId)
-      return { kind: 'SECTION', label: c.line.section ? `should be in ${c.line.section}` : `listed in ${place?.name ?? 'this place'}, no section` }
+      return { kind: 'SECTION', label: c.line.section ? `should be in ${c.line.section}` : `listed in ${place?.name ?? 'this location'}, no section` }
     }
   }
   const mine = ownedOnly(collections)
@@ -120,7 +120,7 @@ function elsewhere(collections: Collection[], decks: Deck[], scope: CheckScope, 
   for (const c of mine) for (const e of c.entries) {
     if (!isCard(scan, e.scryfallId, e.name)) continue
     const free = unplacedCopies(knownOnly(e, places.map((p) => p.id)))
-    if ((scan.foil === true ? free.foil : scan.foil === false ? free.plain : free.plain + free.foil) > 0) return { kind: 'UNPLACED', label: 'no place yet' }
+    if ((scan.foil === true ? free.foil : scan.foil === false ? free.plain : free.plain + free.foil) > 0) return { kind: 'UNPLACED', label: 'no location yet' }
   }
   // Another place.
   for (const node of placeTree(places)) {

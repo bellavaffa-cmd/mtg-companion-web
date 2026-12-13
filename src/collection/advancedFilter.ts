@@ -524,7 +524,7 @@ export function filterChips(basic: CollectionFilter, a: AdvancedFilter, ctx: Chi
   CARD_CONDITIONS.filter((c) => a.conditions.includes(c)).forEach((c) => add(`condition:${c}`, CONDITION_LABELS[c] ?? c))
   if (a.language) add('language', languageName(a.language))
   if (a.binder) add('binder', ctx.binderName(a.binder) ?? 'Binder')
-  if (a.place) add('place', a.place === NO_PLACE ? 'No place yet' : ctx.placeName?.(a.place) ?? 'Place')
+  if (a.place) add('place', a.place === NO_PLACE ? 'No location yet' : ctx.placeName?.(a.place) ?? 'Location')
   if (a.inDeck === 'yes') add('inDeck', 'In a deck')
   if (a.inDeck === 'no') add('inDeck', 'Not in a deck')
   num('copies', 'Copies', a.copiesOp, a.copies)

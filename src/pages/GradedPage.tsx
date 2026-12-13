@@ -124,7 +124,7 @@ export function GradedPage() {
           <span>Where</span>
           <span style={{ display: 'flex', gap: 8, flex: 1, justifyContent: 'flex-end', minWidth: 0 }}>
             <select className="input" aria-label="Where" value={placeId} onChange={(e) => { setPlaceId(e.target.value); setSection('') }} style={{ maxWidth: 220 }}>
-              <option value="">No place yet</option>
+              <option value="">No location yet</option>
               {placeTree(places).map((t) => <option key={t.place.id} value={t.place.id}>{`${' '.repeat(t.depth)}${t.place.name}`}</option>)}
             </select>
             {place?.sections && place.sections.length > 0 && (
@@ -161,7 +161,7 @@ export function GradedPage() {
         >
           <p className="muted" style={{ margin: 0 }}>
             {confirm === 'raw'
-              ? 'It goes back to being a raw copy, in the binder it came from and in its place — it fills deck slots again.'
+              ? 'It goes back to being a raw copy, in the binder it came from and in its location — it fills deck slots again.'
               : "It leaves your collection — sold or gone. Its raw copy doesn't come back."}
           </p>
         </Dialog>

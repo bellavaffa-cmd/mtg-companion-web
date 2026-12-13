@@ -45,7 +45,7 @@ test('a box holds its capacity and a binder its pages of pockets', () => {
   assert.equal(sizeSetting({ ...red, capacity: 0 }), null)
 })
 
-test('how full a place is', () => {
+test('how full a location is', () => {
   const box = spaceOf(red, COLS)!
   assert.deepEqual(box, { placeId: 'red', used: 10, size: 10 })
   assert.equal(spaceLabel(red, box), '100% full · 10 of 10')
@@ -78,7 +78,7 @@ test('the last pile is what went in within half an hour of each other', () => {
   assert.equal(lastPileAdded(log, 'blue'), null)
 })
 
-test('overflowing a place', () => {
+test('overflowing a location', () => {
   assert.deepEqual(overflows(COLS, new Map([['red', 2], ['rares', 5]])), [{ placeId: 'red', name: 'Red box', adding: 2, room: 0 }])
   assert.deepEqual(overflows(COLS, new Map([['rares', 6], ['nowhere', 3]])), [{ placeId: 'rares', name: 'Rares binder', adding: 6, room: 5 }])
   assert.equal(overflowLine({ placeId: 'red', name: 'Red box', adding: 2, room: 0 }), 'Red box is full already.')
@@ -86,7 +86,7 @@ test('overflowing a place', () => {
   assert.equal(overflowLine({ placeId: 'red', name: 'Red box', adding: 38, room: 28 }), 'Red box will overflow: room for about 28, this adds 38.')
 })
 
-test('a sort session adds its cards to the places their piles go to', () => {
+test('a sort session adds its cards to the locations their piles go to', () => {
   const scan = (id: number, scryfallId: string, name: string, colors: string[] | undefined, pile: number) => ({
     id, scryfallId, name, facts: { name, colors, typeLine: colors ? 'Instant' : undefined }, entry: { scryfallId, name, imageUrl: null, quantity: 0, foilQuantity: 0 }, pile, why: '',
   })
@@ -131,7 +131,7 @@ test('splitting makes the new box and moves the copies in the sections that go',
   assert.equal(splitBox(COLS, 'gone', plan, 'x', 1), COLS)
 })
 
-test('a place saved by an older app keeps its size', () => {
+test('a location saved by an older app keeps its size', () => {
   const pile = COLS[0]
   const { capacity: _c, ...redOld } = red
   const { pages: _p, ...raresOld } = rares

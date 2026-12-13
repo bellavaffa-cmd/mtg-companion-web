@@ -545,7 +545,7 @@ export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOp
             {(chipIndex.get(zoomCard.scryfallId) ?? []).length > 0 && (
               <div className="loc-chips" style={{ marginTop: 8 }} aria-label="Where it is">
                 {(chipIndex.get(zoomCard.scryfallId) ?? []).map((chip, i) => (
-                  <span key={i} className={`loc-chip${chip.kind === 'none' ? ' amber' : ''}`}><span aria-hidden="true">{chip.kind === 'none' ? `No place yet ×${chip.qty}` : chipText(chip)}</span><span className="sr-only">{chipDescription(chip)}</span></span>
+                  <span key={i} className={`loc-chip${chip.kind === 'none' ? ' amber' : ''}`}><span aria-hidden="true">{chip.kind === 'none' ? `No location yet ×${chip.qty}` : chipText(chip)}</span><span className="sr-only">{chipDescription(chip)}</span></span>
                 ))}
               </div>
             )}

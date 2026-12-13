@@ -267,7 +267,7 @@ export function pullList(deck: Deck, collections: Collection[], decks: Deck[]): 
         const hint = [spot, src.line.foil ? 'foil' : null].filter(Boolean).join(' · ') || null
         g.rows.push({ ...row, hint, where: [g.title, hint].filter(Boolean).join(' · ') })
       } else if (src.kind === 'loose') {
-        const g = groupFor('loose', 'loose', () => ({ title: 'No place yet', detail: 'Owned, not put away', placeId: null }))
+        const g = groupFor('loose', 'loose', () => ({ title: 'No location yet', detail: 'Owned, not put away', placeId: null }))
         const hint = `In ${collectionName(src.collectionId)}${src.foil ? ' · foil' : ''}`
         g.rows.push({ ...row, hint, where: hint })
       } else if (src.kind === 'deck') {
@@ -344,7 +344,7 @@ export function sellPullList(collections: Collection[]): PullList {
     if (row.loose > 0) {
       let g = groups.get('loose')
       if (!g) {
-        g = { key: 'loose', kind: 'loose', title: 'No place yet', detail: 'Owned, not put away', placeId: null, rows: [] }
+        g = { key: 'loose', kind: 'loose', title: 'No location yet', detail: 'Owned, not put away', placeId: null, rows: [] }
         groups.set('loose', g)
       }
       const hint = `In ${collectionName(row.collectionId)}`
@@ -798,7 +798,7 @@ export function putBackList(deck: Deck, collections: Collection[], mode: PutBack
       if (left > 0) add(left, false, bestPlaceByRule(places, f, collections)?.spot ?? null, false)
     }
   }
-  const destTitle = (dest: Spot | null) => (dest ? placeGroup(places, dest.placeId, dest.section).title : 'No place yet')
+  const destTitle = (dest: Spot | null) => (dest ? placeGroup(places, dest.placeId, dest.section).title : 'No location yet')
   for (const { row, basic } of rows) {
     if (basic) {
       const key = `basic:${nameKey(row.name)}`
@@ -812,7 +812,7 @@ export function putBackList(deck: Deck, collections: Collection[], mode: PutBack
       g.rows.push(row)
     } else {
       let g = groups.get('none')
-      if (!g) { g = { key: 'none', kind: 'none', title: 'No place yet', detail: 'No box rule fits these', placeId: null, rows: [] }; groups.set('none', g) }
+      if (!g) { g = { key: 'none', kind: 'none', title: 'No location yet', detail: 'No box rule fits these', placeId: null, rows: [] }; groups.set('none', g) }
       g.rows.push(row)
     }
   }

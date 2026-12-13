@@ -61,8 +61,8 @@ function goesFirst(a: PlacedCard, b: PlacedCard): number {
  */
 export function whereTonight(name: string, placed: PlacedCard[], placeNames: Map<string, string>): string {
   const best = placed.filter((c) => c.line.qty > 0 && sameCardName(c.entry.name, name)).sort(goesFirst)[0]
-  if (!best) return 'No place yet'
-  const place = placeNames.get(best.line.placeId) ?? 'A place'
+  if (!best) return 'No location yet'
+  const place = placeNames.get(best.line.placeId) ?? 'A location'
   if (inPocket(best)) return `${place} · ${pocketLabel(best.line.page!, best.line.slot!)}`
   return best.line.section ? `${place} › ${best.line.section}` : place
 }

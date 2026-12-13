@@ -86,7 +86,7 @@ export function CopyPhotoPage() {
             </div>
             {message && <div role="status" style={{ marginTop: 8, color: 'var(--warn)', fontSize: 13 }}>{message}</div>}
             <p className="dim" style={{ fontSize: 12, lineHeight: 1.45, marginTop: 10 }}>
-              Photos stay on this device: they aren't synced or uploaded. They go in the Value by place PDF report, for insurance. For cards worth over a set amount, the app can ask for photos when you add them.
+              Photos stay on this device: they aren't synced or uploaded. They go in the Value by location PDF report, for insurance. For cards worth over a set amount, the app can ask for photos when you add them.
             </p>
             <AskSetting askOver={saved?.askOver ?? null} />
           </div>

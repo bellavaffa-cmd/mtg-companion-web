@@ -159,7 +159,7 @@ test('levelling a grid of raw colour centres each channel on its own average', (
   assert.ok(Math.abs(red) < 1e-6)
 })
 
-test('the camera card is measured at a grid of places and sizes around the guide', () => {
+test('the camera card is measured at a grid of locations and sizes around the guide', () => {
   const boxes = lookBoxes({ x: 100, y: 100, width: 300, height: 419 })
   assert.equal(boxes.length, LOOK_SCALES.length * LOOK_SHIFTS.length * LOOK_SHIFTS.length)
   // Every one card-shaped, and the guide itself among them.

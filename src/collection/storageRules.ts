@@ -463,7 +463,7 @@ export function misfits(
     if (!card) continue
     if (!fitsPlace(place, card, toUsd, fmt, rate)) {
       const to = placeFor(places.filter((p) => p.id !== place.id), order, card, () => true, toUsd, fmt, rate)
-      out.push({ card: c, wrongPlace: true, to, section: null, line: to ? `Doesn't belong here — belongs in ${to.name}` : 'Doesn\'t belong here — no place fits' })
+      out.push({ card: c, wrongPlace: true, to, section: null, line: to ? `Doesn't belong here — belongs in ${to.name}` : 'Doesn\'t belong here — no location fits' })
       continue
     }
     if (place.kind === 'BINDER' || !r.sectionsBy) continue
@@ -509,7 +509,7 @@ export interface Overlap { place: StoragePlace; cards: number; comesFirst: boole
 
 /** "Also fits Red box (Red box comes first)". */
 export const overlapLine = (o: Overlap): string =>
-  `Also fits ${o.place.name} (${o.comesFirst ? `${o.place.name} comes first` : 'this place comes first'})`
+  `Also fits ${o.place.name} (${o.comesFirst ? `${o.place.name} comes first` : 'this location comes first'})`
 
 /**
  * The places with rules that also take cards [draft] would hold, judged on [cards] (the collection's,

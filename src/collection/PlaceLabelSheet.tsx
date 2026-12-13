@@ -34,7 +34,7 @@ export function PlaceLabelContent({ placeId, onPutAway, onOpen, onPull, onClose 
   if (!place) {
     return (
       <div className="label-found">
-        <div className="label-found-h"><Icon name="qr_code_2" aria-hidden /><b>This label's place isn't in your collection</b></div>
+        <div className="label-found-h"><Icon name="qr_code_2" aria-hidden /><b>This label's location isn't in your collection</b></div>
         <span className="dim">It may have been deleted, or the label belongs to another account.</span>
         {onClose && <button type="button" className="btn line" onClick={onClose}>OK</button>}
       </div>

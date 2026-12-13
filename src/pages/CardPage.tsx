@@ -386,7 +386,7 @@ export function CardPage() {
             </>
           }
         >
-          <p className="muted" style={{ margin: 0 }}>{askPhotos} is worth more than your photo setting. Photos of the front and back stay on this device and go in the Value by place report.</p>
+          <p className="muted" style={{ margin: 0 }}>{askPhotos} is worth more than your photo setting. Photos of the front and back stay on this device and go in the Value by location report.</p>
         </Dialog>
       )}
     </>

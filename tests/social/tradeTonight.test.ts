@@ -28,7 +28,7 @@ test('where a card is: the copy that would go first', () => {
   assert.equal(whereTonight('Brainstorm', here, places), 'Trade binder · Page 2, slot 5')
   assert.equal(whereTonight('cyclonic rift', here, places), 'Trade binder · Page 4, slot 1')
   assert.equal(whereTonight('Impulse', here, places), 'Red box')
-  assert.equal(whereTonight('Opt', here, places), 'No place yet')
+  assert.equal(whereTonight('Opt', here, places), 'No location yet')
   assert.equal(whereTonight('Brainstorm', [here[0]], places), 'Red box › Blue')
 })
 

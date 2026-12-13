@@ -157,7 +157,7 @@ function PilesDialog({ rules, onDismiss, onSave }: { rules: PileRule[]; onDismis
                   onChange={(e) => { const n = Number(e.target.value); if (Number.isInteger(n) && n >= 0) change(i, { ...r, keep: n }) }} />
               )}
               <select className="input" aria-label="Where it goes" value={r.to ?? ''} onChange={(e) => change(i, { ...r, to: e.target.value || undefined })}>
-                <option value="">No place · No binder</option>
+                <option value="">No location · No binder</option>
                 <option value={BY_RULE}>The box whose rule fits</option>
                 {places.map((n) => <option key={n.place.id} value={n.place.id}>{`${' '.repeat(n.depth)}${n.place.name}`}</option>)}
               </select>

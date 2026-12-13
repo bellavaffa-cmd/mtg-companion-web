@@ -34,10 +34,10 @@ test('the total is each value times the count; a product with no value adds noth
   assert.equal(sealedTotalUsd([box(), precon(), box({ id: 'x', valueUsd: undefined })]), 238 * 2 + 41)
 })
 
-test("a product's line: count, place and price paid — each when there are more than one", () => {
+test("a product's line: count, location and price paid — each when there are more than one", () => {
   const cols = [pile([box(), precon()])]
   assert.equal(sealedLine(box(), cols, usd), '×2 · Cupboard, hall · paid $210 each')
-  assert.equal(sealedLine(precon(), cols, usd), '×1 · No place yet · paid $45')
+  assert.equal(sealedLine(precon(), cols, usd), '×1 · No location yet · paid $45')
 })
 
 test('opening one takes one off; the last one takes the product off the list', () => {

@@ -45,14 +45,14 @@ export function CheckResultsPage() {
         <div className="content-scroll">
           <div className="empty-state">
             <Icon name="fact_check" />
-            <div>{place ? 'No check going on here. Start one from the place’s page.' : 'This place isn’t here any more.'}</div>
+            <div>{place ? 'No check going on here. Start one from the location’s page.' : 'This location isn’t here any more.'}</div>
           </div>
         </div>
       </>
     )
   }
 
-  const what = place.kind === 'BINDER' ? 'binder' : place.kind === 'BOX' ? 'box' : 'place'
+  const what = place.kind === 'BINDER' ? 'binder' : place.kind === 'BOX' ? 'box' : 'location'
   const inDecks = result.extra.filter((l) => l.kind === 'DECK').length
   const shownMissing = allMissing ? result.missing : result.missing.slice(0, SHOWN)
   const record = (takeFromDecks: boolean) => {
@@ -104,7 +104,7 @@ export function CheckResultsPage() {
               </button>
             )}
             <div className="check-actions">
-              <button type="button" className="btn line" onClick={() => { changeStorage((c) => markNoPlace(c, result.missing)); setNote(`${result.missingCount} marked No place yet.`) }}>Mark No place yet</button>
+              <button type="button" className="btn line" onClick={() => { changeStorage((c) => markNoPlace(c, result.missing)); setNote(`${result.missingCount} marked No location yet.`) }}>Mark No location yet</button>
               <button type="button" className="btn line" onClick={() => setRemoving(true)}>Remove from collection</button>
             </div>
           </section>

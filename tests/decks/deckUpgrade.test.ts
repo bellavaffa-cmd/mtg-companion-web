@@ -87,7 +87,7 @@ const dcard = (name: string, quantity = 1, extra: Partial<DeckCardEntry> = {}): 
 const deckOf = (id: string, name: string, ownership: Deck['ownership'], cards: DeckCardEntry[]): Deck =>
   ({ id, name, commander: null, partnerCommander: null, cards, gameMode: 'COMMANDER', createdAt: 0, tags: [], gameResults: [], ownership })
 
-test('owned cards: spare copies with their place, copies other decks wait on, cards only another deck has', () => {
+test('owned cards: spare copies with their location, copies other decks wait on, cards only another deck has', () => {
   const collections = [
     {
       id: 'unsorted', name: 'Unsorted', type: 'OWNED', createdAt: 0,

@@ -71,12 +71,12 @@ test('a deck being built needs every copy; a deck you hold only its proxies', ()
   assert.deepEqual(pullNeeds(deckOf('v', 'Virtual', [card('a', 'Sol Ring', 2, 2)], 'VIRTUAL')), [])
 })
 
-test('the pull list walks the places in tree order, then the rest', () => {
+test('the pull list walks the locations in tree order, then the rest', () => {
   const list = pullList(KRENKO, COLLECTIONS, DECKS)
   assert.deepEqual(list.groups.map((g) => `${g.kind}: ${g.title}${g.detail ? ` (${g.detail})` : ''}`), [
     'place: Red box › Red (Shelf, study)',
     'place: Rares binder (Shelf, study)',
-    'loose: No place yet (Owned, not put away)',
+    'loose: No location yet (Owned, not put away)',
     'deck: In another deck (Only another deck has it)',
     'basic: Basic lands (From your basics)',
     'missing: Not owned',
@@ -184,7 +184,7 @@ const BUILT = deckOf('built', 'Built', [
 ])
 const FACTS: Record<string, string[]> = { gm2: ['R'], cs: ['U'], mtn: [] }
 
-test('putting back: where each came from, or the best place by rule', () => {
+test('putting back: where each came from, or the best location by rule', () => {
   const facts = (e: DeckCardEntry) => ({ name: e.name, typeLine: e.typeLine, colors: FACTS[e.scryfallId] ?? [] })
   const origin = putBackList(BUILT, COLLECTIONS, 'ORIGIN', facts)
   // Blue comes before Red in the box.
@@ -192,21 +192,21 @@ test('putting back: where each came from, or the best place by rule', () => {
   assert.deepEqual(origin.groups[1].rows.map((r) => `${r.name} ×${r.qty}${r.fromOrigin ? ' (came from here)' : ''} — ${r.hint}`),
     ['Goblin Matron ×1 (came from here) — around “G”', 'Goblin Matron ×1 — around “G”'])
   // Its place is gone, and no box takes lands: no place yet.
-  assert.equal(origin.groups[2].detail, 'No place yet · or keep with the deck box')
+  assert.equal(origin.groups[2].detail, 'No location yet · or keep with the deck box')
   // The proxy isn't a copy to put back.
   assert.equal(origin.total, 6)
   const rule = putBackList(BUILT, COLLECTIONS, 'RULE', facts)
   assert.deepEqual(rule.groups[1].rows.map((r) => `${r.name} ×${r.qty}`), ['Goblin Matron ×2'])
   // With nothing known of its colours, a card no section takes has no place yet.
   const bare = putBackList(BUILT, COLLECTIONS, 'RULE')
-  assert.deepEqual(bare.groups.map((g) => `${g.kind}: ${g.title}`), ['none: No place yet', 'basic: Mountains'])
+  assert.deepEqual(bare.groups.map((g) => `${g.kind}: ${g.title}`), ['none: No location yet', 'basic: Mountains'])
   assert.deepEqual(bestPlaceByRule(PLACES, { name: 'Brainstorm', colors: ['U'] }, COLLECTIONS)?.spot, { placeId: 'red', section: 'Blue' })
   assert.equal(bestPlaceByRule(PLACES, { name: 'Sol Ring', colors: [] }, COLLECTIONS), null)
   assert.equal(basicsTitle('Plains'), 'Plains')
   assert.equal(basicsTitle('Snow-Covered Island'), 'Snow-Covered Islands')
 })
 
-test('taking a deck apart puts every copy in the Unsorted pile, at its place, and leaves the list', () => {
+test('taking a deck apart puts every copy in the Unsorted pile, at its location, and leaves the list', () => {
   const facts = (e: DeckCardEntry) => ({ name: e.name, typeLine: e.typeLine, colors: FACTS[e.scryfallId] ?? [] })
   const list = putBackList(BUILT, COLLECTIONS, 'ORIGIN', facts)
   const out = takeApart(BUILT, list, COLLECTIONS)

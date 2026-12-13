@@ -29,12 +29,12 @@ export const RESET_SCOPES: { id: ResetScope; title: string; detail: string }[] =
   {
     id: 'cards',
     title: 'Cards only',
-    detail: 'Empties every binder and No binder. Your binders, storage places, Wishlist, decks, cubes, sealed product, graded cards, gear, loans, goals and what the scanner learned stay.',
+    detail: 'Empties every binder and No binder. Your binders, storage locations, Wishlist, decks, cubes, sealed product, graded cards, gear, loans, goals and what the scanner learned stay.',
   },
   {
     id: 'collection',
     title: 'Collection',
-    detail: 'Every card and binder, storage places, sealed product, graded cards, gear, loans, goals, what the scanner learned from your corrections, and your copies’ photos and history. No binder and the Wishlist stay, empty. Decks, cubes and card prices stay.',
+    detail: 'Every card and binder, storage locations, sealed product, graded cards, gear, loans, goals, what the scanner learned from your corrections, and your copies’ photos and history. No binder and the Wishlist stay, empty. Decks, cubes and card prices stay.',
   },
   {
     id: 'everything',
@@ -113,7 +113,7 @@ export function resetCountsText(c: ResetCounts): string {
   const parts = [
     cards,
     c.wishlistCards > 0 ? count(c.wishlistCards, 'wishlist card', 'wishlist cards') : '',
-    c.places > 0 ? count(c.places, 'place', 'places') : '',
+    c.places > 0 ? count(c.places, 'location', 'locations') : '',
     c.sealed > 0 ? `${c.sealed.toLocaleString('en-GB')} sealed` : '',
     c.graded > 0 ? `${c.graded.toLocaleString('en-GB')} graded` : '',
     c.gear > 0 ? count(c.gear, 'piece of gear', 'pieces of gear') : '',

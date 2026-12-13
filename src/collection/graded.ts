@@ -98,7 +98,7 @@ export function rawSources(collections: Collection[], name: string): RawSource[]
         if (n <= 0) continue
         out.push({
           key: `${c.id}|${e.scryfallId}|none|${foil ? 'f' : ''}`,
-          label: [`No place yet (${c.name})`, foil ? 'foil' : ''].filter(Boolean).join(' · '),
+          label: [`No location yet (${c.name})`, foil ? 'foil' : ''].filter(Boolean).join(' · '),
           collectionId: c.id, scryfallId: e.scryfallId, name: e.name, imageUrl: e.imageUrl, foil, line: null, qty: n,
         })
       }
@@ -208,7 +208,7 @@ export function gradedWhere(collections: Collection[], name: string): GradedLine
 export function gradedWhereLabel(collections: Collection[], g: Pick<GradedCard, 'placeId' | 'section'>): string {
   const places = placesOf(collections)
   const place = g.placeId ? places.find((p) => p.id === g.placeId) : undefined
-  if (!place) return 'No place yet'
+  if (!place) return 'No location yet'
   return [...parentsOf(places, place.id), place].map((p) => p.name).join(' › ') + (g.section ? ` › ${g.section}` : '')
 }
 

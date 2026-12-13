@@ -54,7 +54,7 @@ export function SpacePage() {
       <PageHeader title="Space" onBack={back} />
       <div className="content-scroll pull-page">
         <div className="space-list">
-          {sized.length === 0 && <div className="dim">No place has a size yet. Give a box the cards it holds, or a binder its pages, and see how full each is.</div>}
+          {sized.length === 0 && <div className="dim">No location has a size yet. Give a box the cards it holds, or a binder its pages, and see how full each is.</div>}
           {sized.map(({ place, space }) => (
             <SpaceCard
               key={place.id}

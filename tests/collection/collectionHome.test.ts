@@ -25,7 +25,7 @@ const trades: Collection = { id: 'trades', name: 'Trade binder', createdAt: 0, t
 const wishlist: Collection = { id: 'wishlist', name: 'Wishlist', createdAt: 0, type: 'WISHLIST', entries: [entry('dream', 1), entry('other', 1)] }
 const deck = normalizeDeck({ id: 'd1', name: 'Krenko', cards: [card('gob', 4), card('ring')], ownership: 'PHYSICAL', createdAt: 1 })
 
-test('the numbers count cards, places, binders, sealed and graded, loans and selling', () => {
+test('the numbers count cards, locations, binders, sealed and graded, loans and selling', () => {
   const n = homeNumbers([pile, trades, wishlist], [deck])
   // ring, bolt, elf, gob: printings, not copies; the wishlist's don't count.
   assert.equal(n.cards, 4)
@@ -45,7 +45,7 @@ const item = (kind: UpkeepItem['kind'], title: string, more: Partial<UpkeepItem>
 
 test('the To do: one of each kind first, put away and a pull list on top, at most three', () => {
   const items = [
-    item('PUT_AWAY', '118 copies have no place'),
+    item('PUT_AWAY', '118 copies have no location'),
     item('CHECK', 'Red box not checked in 120 days'),
     item('CHECK', 'Blue box not checked in 100 days'),
     item('SPLIT', 'Old box is 96% full', { action: 'Split' }),
@@ -53,7 +53,7 @@ test('the To do: one of each kind first, put away and a pull list on top, at mos
   ]
   const todo = homeTodo(items, [deck])
   assert.deepEqual(todo.map((t) => `${t.title} · ${t.action}`), [
-    '118 copies have no place · Put away',
+    '118 copies have no location · Put away',
     'Krenko pull list: 30 of 60 · Carry on',
     'Red box not checked in 120 days · Check',
   ])

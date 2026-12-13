@@ -52,7 +52,7 @@ export function DeleteAccountPage() {
             <>
               <p>
                 Deleting your Manabind account removes, for good: your sign-in (email and password), your synced decks, binders,
-                wishlist, storage places and loans, your profile and picture, your friends, pods and shares, trades and ratings,
+                wishlist, storage locations and loans, your profile and picture, your friends, pods and shares, trades and ratings,
                 messages, pod games you recorded, notification tokens and reports you made. It can't be undone.
               </p>
               <p>

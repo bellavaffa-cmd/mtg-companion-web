@@ -45,7 +45,7 @@ const SCANS = [
   scan('bolt-m10', 'Lightning Bolt'),
 ]
 
-test("what's listed in a section, or in the whole place", () => {
+test("what's listed in a section, or in the whole location", () => {
   assert.deepEqual(listedIn(COLS, SCOPE).map((l) => `${l.name}${l.line.foil ? ' foil' : ''} ×${l.qty}`), ['Lightning Bolt ×2', 'Shock ×1', 'Shock foil ×1'])
   assert.equal(listedIn(COLS, { placeId: 'red', section: null }).length, 4)
   assert.equal(listedWhere(listedIn(COLS, { placeId: 'trade', section: null })[0]), 'Page 1, slot 1')
@@ -55,7 +55,7 @@ test('each scan is where it should be, or says where it is listed', () => {
   const r = reconcile(COLS, [krenko], SCOPE, SCANS)
   assert.deepEqual(r.lines.map((l) => l.label), [
     // The scans sure of their printing count first: the third Bolt scanned is the one that's over.
-    'belongs here', 'one more than listed here', 'belongs here', 'should be in Blue', 'listed in Krenko deck', 'no place yet',
+    'belongs here', 'one more than listed here', 'belongs here', 'should be in Blue', 'listed in Krenko deck', 'no location yet',
     'listed in Trade binder', 'not in your collection', 'belongs here', 'another printing is listed here',
   ])
   assert.equal(r.expected, 4)
@@ -74,7 +74,7 @@ test('a scan that says foil counts against the foil copies', () => {
   assert.equal(r.foilIgnored, false)
 })
 
-test('missing copies: no place yet, or out of the collection', () => {
+test('missing copies: no location yet, or out of the collection', () => {
   const { missing } = reconcile(COLS, [], SCOPE, SCANS)
   const unplaced = markNoPlace(COLS, missing)
   assert.deepEqual(unplaced[0].entries[1].places, [at('red', 1, { section: 'Red' })])
@@ -115,7 +115,7 @@ test('recording the extra cards here: never out of a deck without asking', () =>
   assert.deepEqual(all.missing.map((m) => m.name), ['Shock'])
 })
 
-test('saving the results notes when the place was checked, and that only moves on', () => {
+test('saving the results notes when the location was checked, and that only moves on', () => {
   const checked = markChecked(COLS, 'red', 1_000)
   assert.equal(placesOf(checked).find((p) => p.id === 'red')?.lastChecked, 1_000)
   assert.equal(placesOf(markChecked(checked, 'red', 500)).find((p) => p.id === 'red')?.lastChecked, 1_000)

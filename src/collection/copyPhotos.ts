@@ -69,7 +69,7 @@ export function copiesOfCard(collections: Collection[], name: string): CopyRef[]
             left--
           }
         }
-        for (; left > 0; left--) add(null, 'No place yet')
+        for (; left > 0; left--) add(null, 'No location yet')
       }
     }
   }

@@ -117,7 +117,7 @@ export function buildFindIndex(collections: Collection[], decks: Deck[]): FindIn
       }
       const out = lentOf(byEntry, c.id, e)
       const left = copies - here - out.plain - out.foil
-      if (left > 0) chip(e.name, e.imageUrl, lentTag(e) ? { kind: 'lent', label: 'Lent out', qty: left } : { kind: 'none', label: 'No place', qty: left })
+      if (left > 0) chip(e.name, e.imageUrl, lentTag(e) ? { kind: 'lent', label: 'Lent out', qty: left } : { kind: 'none', label: 'No location', qty: left })
       chip(e.name, e.imageUrl, { kind: 'trade', label: 'For trade', qty: forTradeOf(e) })
       chip(e.name, e.imageUrl, { kind: 'sell', label: 'To sell', qty: forSaleOf(e) })
     }
@@ -154,8 +154,8 @@ export function buildFindIndex(collections: Collection[], decks: Deck[]): FindIn
     const copies = [...inside].reduce((n, id) => n + (summary.own[id] ?? 0), 0)
     const path = parentsOf(places, p.id).map((x) => x.name).join(' › ')
     const line = inside.size > 1
-      ? `${inside.size - 1} ${inside.size === 2 ? 'place' : 'places'} inside`
-      : `${PLACE_KIND_LABELS[p.kind] ?? 'Place'} · ${count(copies)} ${copies === 1 ? 'copy' : 'copies'}`
+      ? `${inside.size - 1} ${inside.size === 2 ? 'location' : 'locations'} inside`
+      : `${PLACE_KIND_LABELS[p.kind] ?? 'Location'} · ${count(copies)} ${copies === 1 ? 'copy' : 'copies'}`
     return { ...indexed(p.name), place: { id: p.id, name: p.name, line: path ? `${line} · in ${path}` : line } }
   })
 

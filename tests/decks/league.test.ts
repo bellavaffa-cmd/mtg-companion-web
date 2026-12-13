@@ -35,7 +35,7 @@ const season = (o: Partial<Season> = {}): Season => ({
 const custom = (o: Partial<LeagueRules>): LeagueRules => ({ preset: PRESET_CUSTOM, win: 3, second: 0, draw: 0, played: 0, firstBlood: 0, newDeckWin: 0, ...o })
 const preset = (id: string) => LEAGUE_PRESETS.find((p) => p.id === id)!.rules
 
-test('points for a win, second place, first blood and a draw', () => {
+test('points for a win, second location, first blood and a draw', () => {
   const r = DEFAULT_RULES
   assert.equal(gamePoints(seat('A', 'WIN'), r), 3)
   assert.equal(gamePoints(seat('A', 'LOSS'), r), 0)
@@ -93,7 +93,7 @@ test('ties break on wins, then win rate, and a full tie shares the title', () =>
   assert.equal(championLine('Season 1', null), null)
 })
 
-test('a shared rank skips the next places', () => {
+test('a shared rank skips the next locations', () => {
   reset()
   const t = seasonTable(season(), [
     game(at(2), seat('A', 'WIN'), seat('B', 'LOSS'), seat('C', 'LOSS')),

@@ -36,7 +36,7 @@ const copy = (userId: string, placeId: string, name: string, qty: number, over: 
 const binder = (id: string, entries: Collection['entries'], type: Collection['type'] = 'OWNED'): Collection =>
   ({ id, name: id, entries, createdAt: 1, type } as Collection)
 
-test('my copies in the shared places come from my own library, wishlists left out', () => {
+test('my copies in the shared locations come from my own library, wishlists left out', () => {
   const cols = [
     binder('b1', [
       { scryfallId: 's1', name: 'Sol Ring', imageUrl: null, quantity: 3, foilQuantity: 1, places: [{ placeId: 'red', qty: 2 }, { placeId: 'red', qty: 1, foil: true }, { placeId: 'private', qty: 1 }] },
@@ -49,7 +49,7 @@ test('my copies in the shared places come from my own library, wishlists left ou
   assert.ok(mine.every((c) => c.userId === ME))
 })
 
-test('the page: intro, totals per person, and each place per person', () => {
+test('the page: intro, totals per person, and each location per person', () => {
   const h = home()
   const copies = [copy(ME, 'red', 'Sol Ring', 612), copy(ME, 'blue', 'Island', 210), copy(ALEX, 'blue', 'Forest', 188), copy(ALEX, 'abinder', 'Opt', 342)]
   assert.equal(householdIntro(h, ME), 'You and Alex keep cards on the same shelf. Each of you still owns your own cards.')

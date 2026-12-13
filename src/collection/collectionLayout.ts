@@ -27,13 +27,13 @@ export const isCollectionTab = (key: string | null | undefined): key is Collecti
 /** The Cards tab's Group by. */
 export type CardGroupBy = 'none' | 'set' | 'binder' | 'place'
 export const GROUP_BYS: CardGroupBy[] = ['none', 'set', 'binder', 'place']
-export const GROUP_BY_LABELS: Record<CardGroupBy, string> = { none: 'None', set: 'Set', binder: 'Binder', place: 'Place' }
+export const GROUP_BY_LABELS: Record<CardGroupBy, string> = { none: 'None', set: 'Set', binder: 'Binder', place: 'Location' }
 export const groupByOf = (key: string | null | undefined): CardGroupBy => (GROUP_BYS.includes(key as CardGroupBy) ? key as CardGroupBy : 'none')
 
 /** The Cards tab's quick filters; one at a time. */
 export type QuickFilter = 'lent' | 'sale' | 'noplace' | 'graded'
 export const QUICK_FILTERS: QuickFilter[] = ['lent', 'sale', 'noplace', 'graded']
-export const QUICK_LABELS: Record<QuickFilter, string> = { lent: 'Lent out', sale: 'For sale', noplace: 'No place yet', graded: 'Graded' }
+export const QUICK_LABELS: Record<QuickFilter, string> = { lent: 'Lent out', sale: 'For sale', noplace: 'No location yet', graded: 'Graded' }
 /** The full screen each one's "Manage…" opens. */
 export const QUICK_MANAGE: Record<QuickFilter, string> = { lent: 'Loans', sale: 'To sell', noplace: 'Put cards away', graded: 'Graded cards' }
 export const quickOf = (key: string | null | undefined): QuickFilter | null => (QUICK_FILTERS.includes(key as QuickFilter) ? key as QuickFilter : null)
@@ -93,7 +93,7 @@ export function chipText(chip: LocationChip): string {
     case 'place': return `${chip.section ? `${chip.place} › ${chip.section}` : chip.place ?? ''} ×${count(chip.qty)}`
     case 'deck': return `${deckTitle(chip.deck ?? '')} ×${count(chip.qty)}`
     case 'lent': return `${chip.loanTo ? `Lent to ${chip.loanTo}` : 'Lent out'} ×${count(chip.qty)}`
-    case 'none': return 'No place yet · Put away'
+    case 'none': return 'No location yet · Put away'
   }
 }
 
@@ -103,7 +103,7 @@ export function chipDescription(chip: LocationChip): string {
     case 'place': return `Stored in ${chip.place}${chip.section ? `, ${chip.section} section` : ''}${chip.page ? `, page ${chip.page}` : ''}, ${copies(chip.qty)}`
     case 'deck': return `In ${deckTitle(chip.deck ?? '')}, ${copies(chip.qty)}`
     case 'lent': return `${chip.loanTo ? `Lent to ${chip.loanTo}` : 'Lent out'}, ${copies(chip.qty)}`
-    case 'none': return `No place yet, ${copies(chip.qty)}. Put away`
+    case 'none': return `No location yet, ${copies(chip.qty)}. Put away`
   }
 }
 
@@ -115,7 +115,7 @@ export function findChipDescription(chip: FindChip): string {
       return `Stored in ${parts[0]}${parts.length > 1 ? `, ${parts.slice(1).join(' › ')} section` : ''}, ${copies(chip.qty)}`
     }
     case 'deck': return `In ${chip.label}, ${copies(chip.qty)}`
-    case 'none': return `No place yet, ${copies(chip.qty)}`
+    case 'none': return `No location yet, ${copies(chip.qty)}`
     default: return `${chip.label}, ${copies(chip.qty)}`
   }
 }
@@ -145,7 +145,7 @@ export function shownChips(chips: LocationChip[], max = ROW_CHIPS_MAX): { shown:
 }
 
 /** "+3", said: "3 more places". */
-export const moreChipsDescription = (more: number) => `${more} more ${more === 1 ? 'place' : 'places'}`
+export const moreChipsDescription = (more: number) => `${more} more ${more === 1 ? 'location' : 'locations'}`
 
 const ORDER: LocationKind[] = ['place', 'deck', 'lent', 'none']
 
@@ -235,7 +235,7 @@ export interface GroupKey { key: string; title: string }
 /** The key that sorts last: no set known, no binder, no place yet. */
 export const GROUP_NONE = ''
 /** The last group's title when grouping by place. */
-export const NO_PLACE_TITLE = 'No place yet'
+export const NO_PLACE_TITLE = 'No location yet'
 
 /**
  * [items] in groups by [keysOf] — each item in every group it names, in its order there — groups A–Z
@@ -330,7 +330,7 @@ export function placesUsed(collection: Collection, known: Set<string>): number {
 
 /** "kept in 3 places", "kept in 1 place", "no place yet" (nothing placed, but cards), "" for an empty binder. */
 export const keptInPlacesLine = (places: number, cards: number): string =>
-  places > 0 ? `kept in ${count(places)} ${places === 1 ? 'place' : 'places'}` : cards > 0 ? 'no place yet' : ''
+  places > 0 ? `kept in ${count(places)} ${places === 1 ? 'location' : 'locations'}` : cards > 0 ? 'no location yet' : ''
 
 /** The binders (not the Unsorted pile, not a wishlist) with copies in each place itself, by place id. */
 export function bindersByPlace(collections: Collection[]): Map<string, Set<string>> {

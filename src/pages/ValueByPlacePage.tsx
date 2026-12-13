@@ -95,11 +95,11 @@ export function ValueByPlacePage() {
           <h1>Manabind collection report</h1>
           <p>{new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · {count(v.copies)} copies · {money.format(v.usd)} · prices from Scryfall, in {money.currency.code}</p>
           <table>
-            <thead><tr><th>Place</th><th>Copies</th><th>Value</th></tr></thead>
+            <thead><tr><th>Location</th><th>Copies</th><th>Value</th></tr></thead>
             <tbody>{v.groups.map((g) => <tr key={g.key}><td>{[g.detail, g.label].filter(Boolean).join(' › ')}</td><td>{g.copies}</td><td>{money.format(g.usd)}</td></tr>)}</tbody>
           </table>
           <table>
-            <thead><tr><th>Card</th><th>Set</th><th>Finish</th><th>Qty</th><th>Place</th><th>Spot</th><th>Each</th><th>Total</th></tr></thead>
+            <thead><tr><th>Card</th><th>Set</th><th>Finish</th><th>Qty</th><th>Location</th><th>Spot</th><th>Each</th><th>Total</th></tr></thead>
             <tbody>
               {[...rows].sort((a, b) => a.where.localeCompare(b.where) || a.name.localeCompare(b.name)).map((r, i) => (
                 <tr key={i}>

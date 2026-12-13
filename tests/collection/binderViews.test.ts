@@ -132,7 +132,7 @@ test('binder views: rows a printing, and the words', () => {
   assert.equal(noBinderLine({ binderId: 'unsorted', own: [], deckCopies: [] }), 'All sorted')
   assert.equal(noBinderLine({ binderId: 'unsorted', own: [{ scryfallId: 'x', name: 'x', imageUrl: null, quantity: 3, foilQuantity: 0 }], deckCopies: [] }), '3 cards, not in a binder')
   assert.equal(noBinderLine({ binderId: 'unsorted', own: [], deckCopies: v.deckCopies }), '2 cards · 2 in decks, not in a binder')
-  assert.equal(keptInPlacesAndDecksLine(3, 10, 2), 'kept in 3 places · 2 decks')
+  assert.equal(keptInPlacesAndDecksLine(3, 10, 2), 'kept in 3 locations · 2 decks')
   assert.equal(keptInPlacesAndDecksLine(0, 0, 1), '1 deck')
   assert.equal(shownName(binder('unsorted', { name: 'Unsorted' })), 'No binder')
   assert.equal(cardBindersLine([{ id: 'b1', qty: 1 }, { id: 'gone', qty: 1 }], new Map([['b1', 'Rares']])), 'Binder: Rares ×1')

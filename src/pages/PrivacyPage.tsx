@@ -30,7 +30,7 @@ export function PrivacyPage() {
 
           <h2>What stays on your device</h2>
           <p>
-            Your decks, binders, wishlist, storage places, game history, price history and settings are kept on your phone (or in
+            Your decks, binders, wishlist, storage locations, game history, price history and settings are kept on your phone (or in
             your browser's storage on manabind.com). Card scanning reads the card with your camera and recognises it on your
             device; camera pictures are not sent anywhere.
           </p>
@@ -39,7 +39,7 @@ export function PrivacyPage() {
           <p>Accounts and sync run on Supabase (our hosting provider). If you sign in we store:</p>
           <ul>
             <li><strong>Your email address and a password hash</strong>, to sign you in and to send confirmation and password-reset emails.</li>
-            <li><strong>Your library</strong> — decks, binders, wishlist, storage places, loans and the names you type for guests and borrowers — so it syncs between your devices.</li>
+            <li><strong>Your library</strong> — decks, binders, wishlist, storage locations, loans and the names you type for guests and borrowers — so it syncs between your devices.</li>
             <li>
               <strong>If you use Friends:</strong> your username, display name and profile picture; your friends and pods; what you
               share and with whom; trades, trade messages and ratings; direct messages; games recorded for a pod; and blocks and

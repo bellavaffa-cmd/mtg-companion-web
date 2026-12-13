@@ -64,7 +64,7 @@ test('Cards only empties the binders and the pile, and keeps everything else', (
   assert.equal(after.collections[3], before.collections[3])
 })
 
-test('Collection removes binders, places, sealed, graded, gear, loans, goals and learned corrections; the pile and Wishlist stay, empty', () => {
+test('Collection removes binders, locations, sealed, graded, gear, loans, goals and learned corrections; the pile and Wishlist stay, empty', () => {
   const after = resetLibrary(library(), 'collection', 100)
   assert.equal(after.decks.length, 3)
   assert.deepEqual(after.collections.map((c) => c.id), ['unsorted', 'wishlist'])
@@ -84,7 +84,7 @@ test('Everything removes every deck too, with its games; samples go without bein
   assert.deepEqual(Object.keys(after.deleted ?? {}).sort(), ['collection:b1', 'collection:b2', 'collection:w2', 'deck:d1', 'deck:d2'])
 })
 
-test('a pile that never had places or loans gets none: absent stays absent', () => {
+test('a pile that never had locations or loans gets none: absent stays absent', () => {
   const after = resetLibrary({ decks: [], collections: [binder('unsorted', [card('a', 1)])] }, 'collection', 1)
   assert.deepEqual(after.collections[0], binder('unsorted', []))
 })
@@ -92,8 +92,8 @@ test('a pile that never had places or loans gets none: absent stays absent', () 
 test('what will go, counted and said', () => {
   const lib = library()
   assert.equal(resetCountsText(resetCounts(lib, 'cards')), '1,402 copies in 1 binder')
-  assert.equal(resetCountsText(resetCounts(lib, 'collection')), '1,402 copies in 3 binders · 2 wishlist cards · 2 places · 1 sealed · 1 graded · 1 piece of gear · 1 loan · 1 goal')
-  assert.equal(resetCountsText(resetCounts(lib, 'everything')), '1,402 copies in 3 binders · 2 wishlist cards · 2 places · 1 sealed · 1 graded · 1 piece of gear · 1 loan · 1 goal · 3 decks')
+  assert.equal(resetCountsText(resetCounts(lib, 'collection')), '1,402 copies in 3 binders · 2 wishlist cards · 2 locations · 1 sealed · 1 graded · 1 piece of gear · 1 loan · 1 goal')
+  assert.equal(resetCountsText(resetCounts(lib, 'everything')), '1,402 copies in 3 binders · 2 wishlist cards · 2 locations · 1 sealed · 1 graded · 1 piece of gear · 1 loan · 1 goal · 3 decks')
   assert.equal(resetCountsText(resetCounts({ decks: [], collections: [binder('unsorted', [])] }, 'everything')), RESET_NOTHING)
   assert.equal(resetCountsText(resetCounts({ decks: [], collections: [binder('unsorted', [card('a', 1)])] }, 'cards')), '1 copy')
 })

@@ -118,14 +118,14 @@ export function StorageTab({ query = '', onSearchEverywhere, filter = NO_CARDS_F
             {matching.length > 0 && <button type="button" className="btn soft sm" onClick={walk}><Icon name="checklist" aria-hidden />Walk this list</button>}
           </div>
           {matching.length === 0
-            ? <div className="dim" style={{ marginTop: 8 }}>No cards in your places match.</div>
+            ? <div className="dim" style={{ marginTop: 8 }}>No cards in your locations match.</div>
             : <CopyGroups groups={copiesByPlace(matching, places)} places={places} />}
         </section>
       )}
 
       <div className="storage-head rise" style={rise(2)}>
-        <h2>Your places</h2>
-        <button type="button" className="btn soft" onClick={() => setEditing('new')}><Icon name="add" aria-hidden />New place</button>
+        <h2>Your locations</h2>
+        <button type="button" className="btn soft" onClick={() => setEditing('new')}><Icon name="add" aria-hidden />New location</button>
       </div>
 
       <div className="storage-list">
@@ -137,13 +137,13 @@ export function StorageTab({ query = '', onSearchEverywhere, filter = NO_CARDS_F
             text="No places yet. Say roughly what you keep your cards in — binders, boxes, a shelf — and the app makes the places, their labels, and keeps track of where each copy is."
             actions={[
               { label: 'Get started', icon: 'inventory_2', onClick: () => navigate('/collections/setup') },
-              { label: 'New place', icon: 'add', onClick: () => setEditing('new') },
+              { label: 'New location', icon: 'add', onClick: () => setEditing('new') },
             ]}
           />
         )}
         {q ? (
           <>
-            {found.length === 0 && places.length > 0 && <div className="dim">No places match “{q}”.</div>}
+            {found.length === 0 && places.length > 0 && <div className="dim">No locations match “{q}”.</div>}
             {found.map((n) => (
               <button key={n.place.id} type="button" className="storage-row storage-card press" onClick={() => navigate(`/collections/place/${n.place.id}`)}>
                 <Icon name={PLACE_ICONS[n.place.kind]} className={`storage-icon${n.depth > 0 ? ' gold' : ''}`} />
@@ -188,11 +188,11 @@ export function StorageTab({ query = '', onSearchEverywhere, filter = NO_CARDS_F
             </button>
             {/* How much of the collection has a place. */}
             <div className="storage-progress rise" style={rise(6)}>
-              <div className="storage-progress-h">{count(summary.placed)} of {count(summary.total)} {summary.total === 1 ? 'copy has' : 'copies have'} a place</div>
+              <div className="storage-progress-h">{count(summary.placed)} of {count(summary.total)} {summary.total === 1 ? 'copy has' : 'copies have'} a location</div>
               <div className="storage-bar"><div style={{ width: `${Math.round(share * 100)}%` }} /></div>
               {summary.unplaced > 0 && (
                 <button type="button" className="link storage-progress-link" onClick={putAway}>
-                  {count(summary.unplaced)} without a place · Put them away
+                  {count(summary.unplaced)} without a location · Put them away
                 </button>
               )}
             </div>
@@ -205,12 +205,12 @@ export function StorageTab({ query = '', onSearchEverywhere, filter = NO_CARDS_F
           title="Storage"
           actions={[
             { label: upkeep.items.length > 0 ? `Upkeep · ${upkeep.items.length}` : 'Upkeep', icon: 'task_alt', detail: "What's worth doing this week", onClick: () => navigate('/collections/upkeep') },
-            { label: 'Set up storage', icon: 'inventory_2', detail: 'Make your places from what you keep cards in', onClick: () => navigate('/collections/setup') },
-            { label: 'Value by place', icon: 'payments', detail: "What each box and binder is worth", onClick: () => navigate('/collections/value') },
-            { label: 'Space', icon: 'inventory_2', detail: 'How full each place is', onClick: () => navigate('/collections/space') },
+            { label: 'Set up storage', icon: 'inventory_2', detail: 'Make your locations from what you keep cards in', onClick: () => navigate('/collections/setup') },
+            { label: 'Value by location', icon: 'payments', detail: "What each box and binder is worth", onClick: () => navigate('/collections/value') },
+            { label: 'Space', icon: 'inventory_2', detail: 'How full each location is', onClick: () => navigate('/collections/space') },
             { label: 'To sell', icon: 'sell', detail: 'Copies marked to sell, with where they are', onClick: () => navigate('/collections/sell') },
             { label: 'Sort a new pile', icon: 'call_split', detail: 'Scan a pile into piles with a recipe', onClick: () => navigate('/scan?mode=sort') },
-            { label: 'Rule order', icon: 'low_priority', detail: 'Which place a card goes to when it fits more than one', onClick: () => setRuleOrder(true) },
+            { label: 'Rule order', icon: 'low_priority', detail: 'Which location a card goes to when it fits more than one', onClick: () => setRuleOrder(true) },
             { label: 'Data and speed', icon: 'speed', detail: 'Save a backup of everything, or restore one', onClick: () => navigate('/settings/data') },
             { label: 'Sharing storage at home', icon: 'shelves', detail: 'Keep cards on the same shelf as someone you live with', onClick: () => navigate('/collections/household') },
           ]}
@@ -235,7 +235,7 @@ export function SearchEverywhereRow({ query, onClick }: { query: string; onClick
   return (
     <button type="button" className="storage-row storage-card press search-everywhere" onClick={onClick}>
       <Icon name="travel_explore" className="storage-icon gold" />
-      <div className="storage-text"><b>Search everywhere for “{query.trim()}”</b><span>Your cards, places and decks</span></div>
+      <div className="storage-text"><b>Search everywhere for “{query.trim()}”</b><span>Your cards, locations and decks</span></div>
       <Icon name="chevron_right" aria-hidden />
     </button>
   )
@@ -253,7 +253,7 @@ function PlaceGroup({ top, places, summary, index, detail, onOpen }: {
       <button type="button" className="storage-row press" onClick={() => onOpen(top.id)}>
         <Icon name={PLACE_ICONS[top.kind]} className="storage-icon" />
         <div className="storage-text"><b>{top.name}</b>{detail(top, kids === 0) && <span>{detail(top, kids === 0)}</span>}</div>
-        <span className="storage-n">{kids > 0 ? `${kids} ${kids === 1 ? 'place' : 'places'}` : count(copiesWithin(summary, places, top.id))}</span>
+        <span className="storage-n">{kids > 0 ? `${kids} ${kids === 1 ? 'location' : 'locations'}` : count(copiesWithin(summary, places, top.id))}</span>
       </button>
       {inside.map((n) => (
         <button key={n.place.id} type="button" className="storage-row storage-sub press" style={{ marginLeft: 24 * n.depth }} onClick={() => onOpen(n.place.id)}>
@@ -358,12 +358,12 @@ export function PlaceDialog({ place, parentId, onDismiss, onSaved }: {
   if (ruleOrder) return <RuleOrderDialog onDismiss={() => setRuleOrder(false)} />
   return (
     <Dialog
-      title={place ? 'Change place' : 'New place'}
+      title={place ? 'Change location' : 'New location'}
       onDismiss={onDismiss}
       actions={
         <>
           <button type="button" className="btn line" onClick={onDismiss}>Cancel</button>
-          <button type="button" className="btn gold" disabled={!name.trim()} onClick={save}>{place ? 'Save' : 'Make place'}</button>
+          <button type="button" className="btn gold" disabled={!name.trim()} onClick={save}>{place ? 'Save' : 'Make location'}</button>
         </>
       }
     >

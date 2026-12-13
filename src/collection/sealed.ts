@@ -97,7 +97,7 @@ export const sealedPaidUsd = (list: SealedProduct[]): number =>
 /** A product's line under its name: "×2 · Cupboard, hall · paid $210 each", "×1 · No place yet". */
 export function sealedLine(p: SealedProduct, collections: Collection[], money: (usd: number) => string): string {
   const places = placesOf(collections)
-  const where = p.placeId && places.some((x) => x.id === p.placeId) ? placePath(places, p.placeId) : 'No place yet'
+  const where = p.placeId && places.some((x) => x.id === p.placeId) ? placePath(places, p.placeId) : 'No location yet'
   const paid = p.paidUsd !== undefined ? `paid ${money(p.paidUsd)}${p.count > 1 ? ' each' : ''}` : ''
   return [`×${p.count}`, where, paid].filter(Boolean).join(' · ')
 }

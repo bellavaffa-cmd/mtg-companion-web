@@ -20,7 +20,7 @@ test('binders and decks holding a printing, said as the phone says it', () => {
   assert.equal(sourcesLabel([]), '')
 })
 
-test('a card page counts every printing, place by place', () => {
+test('a card page counts every printing, location by location', () => {
   const collections = [
     { id: 'b', name: 'Binder', entries: [
       { scryfallId: 'p1', name: 'Delver of Secrets // Insectile Aberration', quantity: 1, foilQuantity: 0 },

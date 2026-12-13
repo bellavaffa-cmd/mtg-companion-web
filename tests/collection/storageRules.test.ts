@@ -77,17 +77,17 @@ function ruleCard(key: string): RuleCard {
 
 const placeOf = (ref: PlaceRef): StoragePlace => (typeof ref === 'string' ? V.places.find((p) => p.id === ref)! : ref)
 
-test('the places with rules are tried in the order the user chose', () => {
+test('the locations with rules are tried in the order the user chose', () => {
   for (const c of V.rulePlaces) assert.deepEqual(rulePlaces(V.places, c.order).map((p) => p.id), c.ids, JSON.stringify(c.order))
 })
 
-test('a card goes to the first place in rule order that holds it', () => {
+test('a card goes to the first location in rule order that holds it', () => {
   for (const c of V.placeFor) {
     assert.equal(placeFor(V.places, c.order ?? V.order, ruleCard(c.card))?.id ?? null, c.place, c.card)
   }
 })
 
-test('what a place holds is a Cards filter', () => {
+test('what a location holds is a Cards filter', () => {
   for (const c of V.holds) {
     const h = holdsFromMap(c.holds)
     for (const k of c.yes) assert.ok(holdsMatch(h, ruleCard(k)), `${k} fits`)
@@ -127,12 +127,12 @@ test('where in a section a card goes', () => {
   }
 })
 
-test('a place says its rules in a line', () => {
+test('a location says its rules in a line', () => {
   for (const c of V.lines) assert.equal(rulesLine(placeOf(c.place)), c.line, JSON.stringify(c.place))
   assert.equal(placeSubtitle(placeOf('blue')), 'Box · Holds blue cards · by card type · A–Z')
 })
 
-test('places whose rules overlap say which comes first', () => {
+test('locations whose rules overlap say which comes first', () => {
   for (const c of V.overlaps) {
     const got = overlaps(placeOf(c.draft), V.places, c.order ?? V.order, c.cards.map(ruleCard)).map(overlapLine)
     assert.deepEqual(got, c.lines, c.draft)
@@ -147,7 +147,7 @@ test('an older app\'s save keeps the rules', () => {
   }
 })
 
-test('Into my storage: a pile per place in rule order, filed there', () => {
+test('Into my storage: a pile per location in rule order, filed there', () => {
   for (const c of V.templates) {
     const t = recipeTemplates([], false, c.storage.map(([id, name]) => ({ id, name })))
     assert.equal(t[0].id, c.first)
@@ -178,7 +178,7 @@ const library = (): Collection[] => [{
   ],
 }]
 
-test('put away: the place, the section and where in it', () => {
+test('put away: the location, the section and where in it', () => {
   const cols = library()
   const best = bestPlaceByRule(placesOf(cols), factsOf(V.cards.ponder), cols, ruleCard('ponder'))!
   assert.equal(best.place.id, 'blue')
@@ -194,7 +194,7 @@ test('put away: the place, the section and where in it', () => {
   assert.ok(!canLetAppChoose([placeOf('plain')]))
 })
 
-test('put away passes over a full place when asked', () => {
+test('put away passes over a full location when asked', () => {
   const full = V.places.map((p) => (p.id === 'blue' ? { ...p, capacity: 5 } : p))
   const cols = library().map((c) => ({ ...c, storagePlaces: full }))
   assert.equal(bestPlaceByRule(full, factsOf(V.cards.ponder), cols, ruleCard('ponder'))?.place.id, 'blue')
@@ -222,7 +222,7 @@ test('a section listed in its order', () => {
   assert.ok(compareForSort(['VALUE'], cards[1], cards[0]) < 0)
 })
 
-test('the rule order is kept on the Unsorted pile and moved place by place', () => {
+test('the rule order is kept on the Unsorted pile and moved location by location', () => {
   const cols = withPlaceOrder(library(), ['blue', 'red', 'blue'])
   assert.deepEqual(placeOrderOf(cols), ['blue', 'red'])
   assert.deepEqual(movedInOrder(V.places, ['red', 'blue'], 'bulk', 0), ['bulk', 'red', 'blue', 'rares', 'lands', 'trade'])
@@ -244,7 +244,7 @@ test('two devices\' rules merge field by field, and the rule order too', () => {
   assert.deepEqual(kept.storagePlaces!.find((p) => p.id === 'red')!.sortBy, ['MANA_VALUE', 'NAME'])
 })
 
-test('the Storage filters\' Doesn\'t fit its place', () => {
+test('the Storage filters\' Doesn\'t fit its location', () => {
   const cols = library()
   const byId = new Map(V.places.map((p) => [p.id, p]))
   const cards = cardsIn(cols, 'blue')

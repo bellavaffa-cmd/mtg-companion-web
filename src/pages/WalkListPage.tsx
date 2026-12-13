@@ -19,7 +19,7 @@ export function WalkListPage() {
     return (
       <>
         <PageHeader title="Walk this list" onBack={back} />
-        <div className="content-scroll"><div className="dim">Nothing to walk: search or filter a place, or the Storage tab, then choose Walk this list.</div></div>
+        <div className="content-scroll"><div className="dim">Nothing to walk: search or filter a location, or the Storage tab, then choose Walk this list.</div></div>
       </>
     )
   }
@@ -37,11 +37,11 @@ export function WalkListPage() {
       <PageHeader title="Walk this list" eyebrow={walk.title} onBack={back} />
       <div className="content-scroll pull-page">
         <div className="storage-progress">
-          <div className="pull-progress-h"><b>{pulled} of {list.total} found</b><span>{list.places} {list.places === 1 ? 'place' : 'places'}</span></div>
+          <div className="pull-progress-h"><b>{pulled} of {list.total} found</b><span>{list.places} {list.places === 1 ? 'location' : 'locations'}</span></div>
           <div className="storage-bar"><div style={{ width: `${list.total ? Math.round((pulled / list.total) * 100) : 0}%` }} /></div>
         </div>
         <div className="pull-groups">
-          {all.length === 0 && <div className="dim">No cards in places match.</div>}
+          {all.length === 0 && <div className="dim">No cards in locations match.</div>}
           {list.groups.map((g) => (
             <section key={g.key} className="pull-group">
               <div className="pull-group-h">

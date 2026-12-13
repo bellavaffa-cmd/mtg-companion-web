@@ -134,7 +134,7 @@ export function LoansPage() {
               </div>
             )}
             {people.length === 0 && (
-              <EmptyState icon="handshake" art="lend" text="Nothing lent out. Open a card or one of your places to lend from it." actions={[{ label: 'Your places', icon: 'shelves', to: '/collections?tab=storage' }, { label: 'Search cards', icon: 'search', to: '/search' }]} />
+              <EmptyState icon="handshake" art="lend" text="Nothing lent out. Open a card or one of your places to lend from it." actions={[{ label: 'Your locations', icon: 'shelves', to: '/collections?tab=storage' }, { label: 'Search cards', icon: 'search', to: '/search' }]} />
             )}
             {people.map((p) => (
               <PersonCard
@@ -160,7 +160,7 @@ export function LoansPage() {
         <div style={{ height: 24 }} />
         {!borrowedTab && (
           <button type="button" className="btn line" onClick={() => navigate('/collections?tab=storage')}>
-            <Icon name="shelves" aria-hidden />Lend from a place
+            <Icon name="shelves" aria-hidden />Lend from a location
           </button>
         )}
       </div>

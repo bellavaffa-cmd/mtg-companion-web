@@ -200,8 +200,8 @@ export function RuleOrderDialog({ onDismiss }: { onDismiss: () => void }) {
   const move = (id: string, to: number) => changeStorage((c: Collection[]) => withPlaceOrder(c, movedInOrder(placesOf(c), placeOrderOf(c), id, to)))
   return (
     <Dialog title="Rule order" onDismiss={onDismiss} actions={<button type="button" className="btn gold" onClick={onDismiss}>Done</button>}>
-      <div className="dim">When a card fits more than one place, it goes to the first one here.</div>
-      {ids.length === 0 && <div className="dim" style={{ marginTop: 8 }}>No place has a rule yet. Change a place and say what it holds.</div>}
+      <div className="dim">When a card fits more than one location, it goes to the first one here.</div>
+      {ids.length === 0 && <div className="dim" style={{ marginTop: 8 }}>No location has a rule yet. Change a location and say what it holds.</div>}
       <ol className="rule-order" style={{ listStyle: 'none', padding: 0, margin: '10px 0 0' }}>
         {ids.map((id, i) => {
           const p = places.find((x) => x.id === id)!

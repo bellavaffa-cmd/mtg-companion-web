@@ -410,8 +410,8 @@ function BoxTab({ cube, collections, decks, status, onMakeBox, onOpenPlace, onMo
         {!box ? (
           <>
             <p>{cube.cube?.boxPlaceId
-              ? 'The cube box isn’t one of your storage places any more (deleted, or the collection was reset). Make it again to keep track of the cards in it.'
-              : 'Keep the cube’s cards together: the cube box is a storage place, so every owned card in it says where it is. The pull list fetches the rest from wherever they are now.'}</p>
+              ? 'The cube box isn’t one of your storage locations any more (deleted, or the collection was reset). Make it again to keep track of the cards in it.'
+              : 'Keep the cube’s cards together: the cube box is a storage location, so every owned card in it says where it is. The pull list fetches the rest from wherever they are now.'}</p>
             <button type="button" className="btn gold" onClick={onMakeBox}><Icon name="inventory_2" />Make the cube box</button>
           </>
         ) : (

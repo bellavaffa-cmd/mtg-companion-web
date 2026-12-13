@@ -84,7 +84,7 @@ export function sellRows(collections: Collection[]): SellRow[] {
       const going = splitPlaces(e, plain, foil).going.filter((l) => places.has(l.placeId))
       const loose = plain + foil - going.reduce((n, l) => n + l.qty, 0)
       const spots = [...new Set(going.map((l) => spotShort(places.get(l.placeId)!, l)))]
-      if (loose > 0) spots.push('No place yet')
+      if (loose > 0) spots.push('No location yet')
       const where = [...spots, ...(e.condition ? [e.condition] : [])].join(' · ')
       out.push({ key: `${c.id}|${e.scryfallId}`, collectionId: c.id, scryfallId: e.scryfallId, name: e.name, plain, foil, lines: going, loose, condition: e.condition ?? null, where, language: e.language ?? null })
     }

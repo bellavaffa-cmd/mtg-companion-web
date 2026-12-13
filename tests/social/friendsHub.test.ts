@@ -116,7 +116,7 @@ test('lentTo counts the copies still out', () => {
 
 // ---- Pods ----
 
-test("a pod's line has its season and your place", () => {
+test("a pod's line has its season and your location", () => {
   assert.equal(podLine(5, 'Season 2', 2), "5 people · Season 2 · you're 2nd")
   assert.equal(podLine(5, 'Season 2', null), '5 people · Season 2')
   assert.equal(podLine(3, null, null), '3 people · no season')

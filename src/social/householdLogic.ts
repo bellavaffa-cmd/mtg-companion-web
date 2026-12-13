@@ -354,8 +354,8 @@ export const HOUSEHOLD_ERRORS: Record<string, string> = {
   not_invited: 'That invitation has been taken back.',
   household_full: 'A shared shelf is for up to 6 people.',
   too_many_households: "That's 5 shared shelves already.",
-  too_many_places: 'Up to 30 places can be shared.',
-  not_yours: 'Someone else shared that place.',
-  no_such_place: 'That place is not shared any more.',
+  too_many_places: 'Up to 30 locations can be shared.',
+  not_yours: 'Someone else shared that location.',
+  no_such_place: 'That location is not shared any more.',
   not_on_shelf: "Those cards aren't on the shelf any more.",
 }

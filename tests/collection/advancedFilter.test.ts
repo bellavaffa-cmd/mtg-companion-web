@@ -258,7 +258,7 @@ test('your copies: finish, etched kept as foil, condition, language, binder, in 
   assert.equal(advancedMatches(adv({ copiesOp: '<', copies: '2' }), bolt, boltCopies), false)
 })
 
-test('your copies: the place they are kept, a place inside it, or none yet', () => {
+test('your copies: the location they are kept, a location inside it, or none yet', () => {
   const shelf = { id: 'shelf', name: 'Shelf', kind: 'SHELF' as const, createdAt: 1 }
   const red = { id: 'red', name: 'Red box', kind: 'BOX' as const, parentId: 'shelf', createdAt: 2 }
   const facts = copyFactsOf([
@@ -270,7 +270,7 @@ test('your copies: the place they are kept, a place inside it, or none yet', () 
   assert.equal(advancedMatches(adv({ place: 'none' }), solRing, facts.get('ring')), true)
   assert.equal(advancedMatches(adv({ place: 'none' }), bolt, facts.get('bolt')), false)
   assert.deepEqual(filterChips(NO_COLLECTION_FILTER, adv({ place: 'red' }), { ...ctx, placeName: (id) => (id === 'red' ? 'Red box' : undefined) }).map(chipText), ['Red box'])
-  assert.deepEqual(filterChips(NO_COLLECTION_FILTER, adv({ place: 'none' }), ctx).map(chipText), ['No place yet'])
+  assert.deepEqual(filterChips(NO_COLLECTION_FILTER, adv({ place: 'none' }), ctx).map(chipText), ['No location yet'])
   assert.equal(removeChip(NO_COLLECTION_FILTER, adv({ place: 'red' }), 'place').advanced.place, '')
   assert.equal(advancedCount(adv({ place: 'red' })), 1)
 })

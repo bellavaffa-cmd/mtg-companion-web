@@ -332,7 +332,7 @@ export function syncScenarios(cas: boolean) {
 
   // When a place was last checked (StoragePlace.lastChecked, collection/placeCheck.ts) rides on the
   // place: an app from before it drops the key when it saves the pile, and this app keeps the check.
-  test("an older app's save of a place doesn't lose when it was last checked", async () => {
+  test("an older app's save of a location doesn't lose when it was last checked", async () => {
     const checked = { ...redBox, lastChecked: 1_790_000_000_000 }
     sim.reset('A', 'B')
     sim.setLibrary('A', { decks: [], collections: [unsorted([card('x', 2, [{ placeId: 'red', qty: 2 }])], [checked])] })
@@ -407,7 +407,7 @@ export function syncScenarios(cas: boolean) {
     }
   })
 
-  test('copies given places on two devices at once keep both', async () => {
+  test('copies given locations on two devices at once keep both', async () => {
     sim.reset('A', 'B')
     sim.setLibrary('A', { decks: [], collections: [unsorted([card('x', 3)], [redBox])] })
     await sim.settle('A', 'B')

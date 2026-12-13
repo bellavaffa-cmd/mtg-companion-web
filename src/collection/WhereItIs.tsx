@@ -77,7 +77,7 @@ export function WhereItIs({ name, card }: { name: string; card: ScryfallCard | n
         {places.length > 0 && (placeLines.length > 0 || unplaced > 0) && (
           <div className="where-actions">
             <button type="button" className="btn soft" onClick={() => setMoving(true)}>Move a copy</button>
-            <button type="button" className="btn line" disabled={unplaced === 0} onClick={() => setGiving(true)}>Give it a place</button>
+            <button type="button" className="btn line" disabled={unplaced === 0} onClick={() => setGiving(true)}>Give it a location</button>
           </div>
         )}
         <div className="where-actions">
@@ -96,7 +96,7 @@ export function WhereItIs({ name, card }: { name: string; card: ScryfallCard | n
           </div>
         )}
       </div>
-      {giving && <PlacePicker title={`Give ${name} a place`} onPick={give} onClose={() => setGiving(false)} />}
+      {giving && <PlacePicker title={`Give ${name} a location`} onPick={give} onClose={() => setGiving(false)} />}
       {moving && <MoveCopyDialog name={name} card={card} lines={placeLines} unplaced={unplaced} onDismiss={() => setMoving(false)} />}
       {selling && <SellDialog name={name} copies={sale.copies} toSell={sale.toSell} onDismiss={() => setSelling(false)} />}
     </div>
@@ -110,7 +110,7 @@ function MoveCopyDialog({ name, card, lines, unplaced, onDismiss }: {
   const { collections, changeStorage } = useSync()
   const places = placesOf(collections)
   const sources = [...lines.map((l, i) => ({ key: String(i), label: `${l.title}${l.detail ? ` (${l.detail})` : ''}`, qty: l.qty, line: l as typeof l | null })),
-    ...(unplaced > 0 ? [{ key: 'none', label: 'No place yet', qty: unplaced, line: null }] : [])]
+    ...(unplaced > 0 ? [{ key: 'none', label: 'No location yet', qty: unplaced, line: null }] : [])]
   const [from, setFrom] = useState(sources[0]?.key ?? '')
   const [to, setTo] = useState('')
   const [count, setCount] = useState(1)
@@ -151,7 +151,7 @@ function MoveCopyDialog({ name, card, lines, unplaced, onDismiss }: {
       </select>
       <div className="field-label" style={{ marginTop: 12 }}>To</div>
       <select className="input" aria-label="To" value={to} onChange={(e) => setTo(e.target.value)}>
-        <option value="">No place</option>
+        <option value="">No location</option>
         {placeTree(places).map((n) => <option key={n.place.id} value={n.place.id}>{`${' '.repeat(n.depth)}${n.place.name}`}</option>)}
       </select>
       {max > 1 && (

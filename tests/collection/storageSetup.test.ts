@@ -12,7 +12,7 @@ import type { Deck } from '../../src/types/models.ts'
 const ids = () => { let n = 0; return () => `p${++n}` }
 const counts = (over: Partial<SetupCounts> = {}): SetupCounts => ({ binders: 2, pockets: 9, boxes: 3, boxRule: 'COLOUR', shelves: 1, ...over })
 
-test('the numbers become named places', () => {
+test('the numbers become named locations', () => {
   const drafts = setupDrafts(counts())
   assert.deepEqual(drafts.map((d) => d.name), ['Shelf', 'Binder 1', 'Binder 2', 'Box 1', 'Box 2', 'Box 3'])
   assert.deepEqual(drafts.map((d) => d.key), ['shelf-1', 'binder-1', 'binder-2', 'box-1', 'box-2', 'box-3'])
@@ -56,7 +56,7 @@ test('step one cycles its choices', () => {
   assert.equal(nextBoxRule(null), 'COLOUR')
 })
 
-test('the share with a place rounds down', () => {
+test('the share with a location rounds down', () => {
   assert.equal(placedPercent({ total: 1000, placed: 925 }), 92)
   assert.equal(placedPercent({ total: 1000, placed: 999 }), 99)
   assert.equal(placedPercent({ total: 4, placed: 4 }), 100)

@@ -67,7 +67,7 @@ test('copies to sell never more than the entry has', () => {
 test('the list says where each copy is and what it is worth', () => {
   const rows = sellRows(COLS)
   assert.deepEqual(rows.map(sellRowTitle), ['Fact or Fiction ×3', 'Opt ×3', 'Ragavan, Nimble Pilferer', 'The One Ring'])
-  assert.deepEqual(rows.map((r) => r.where), ['Trade binder · p4 s6', 'Red box › Blue · Rares binder · p1 s1 · No place yet', 'Rares binder · p6 s3 · LP', 'Rares binder · p2 s1 · NM'])
+  assert.deepEqual(rows.map((r) => r.where), ['Trade binder · p4 s6', 'Red box › Blue · Rares binder · p1 s1 · No location yet', 'Rares binder · p6 s3 · LP', 'Rares binder · p2 s1 · NM'])
   const opt = rows[1]
   assert.equal(opt.plain, 2)
   assert.equal(opt.foil, 1)
@@ -130,9 +130,9 @@ test('the exports', () => {
   assert.equal(cardmarketCondition(null), '')
 })
 
-test('the pull list walks round the places', () => {
+test('the pull list walks round the locations', () => {
   const list = sellPullList(COLS)
-  assert.deepEqual(list.groups.map((g) => g.title), ['Rares binder', 'Trade binder', 'Red box › Blue', 'No place yet'])
+  assert.deepEqual(list.groups.map((g) => g.title), ['Rares binder', 'Trade binder', 'Red box › Blue', 'No location yet'])
   assert.deepEqual(list.groups[0].rows.map((r) => r.name), ['Opt', 'The One Ring', 'Ragavan, Nimble Pilferer'])
   assert.equal(list.groups[0].rows[0].hint, 'Page 1, slot 1 · foil')
   assert.deepEqual(list.groups[1].rows.map((r) => r.qty), [3])

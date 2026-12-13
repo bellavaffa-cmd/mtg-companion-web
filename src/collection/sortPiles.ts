@@ -77,7 +77,7 @@ export function pileTitle(r: PileRule, fmt: (usd: number) => string): string {
 export function pileGoesTo(r: PileRule, collections: Collection[]): string {
   if (r.to === BY_RULE) return 'The box whose rule fits'
   const place = r.to ? placesOf(collections).find((p) => p.id === r.to) : undefined
-  return place ? place.name : 'No place · No binder'
+  return place ? place.name : 'No location · No binder'
 }
 
 // ---- What each card is ----
@@ -202,11 +202,11 @@ export function pileDestination(rule: PileRule | undefined, facts: CardFacts, co
   const places = placesOf(collections)
   if (rule?.to === BY_RULE) {
     const best = bestPlaceByRule(places, facts, collections)
-    if (!best) return { spot: null, label: 'No place yet' }
+    if (!best) return { spot: null, label: 'No location yet' }
     return { spot: best.spot, label: [placePath(places, best.place.id), best.spot.section].filter(Boolean).join(' › ') }
   }
   const place = rule?.to ? places.find((p) => p.id === rule.to) : undefined
-  if (!place) return { spot: null, label: 'No place yet' }
+  if (!place) return { spot: null, label: 'No location yet' }
   const { spot } = suggestSpot(place, facts, collections)
   return { spot, label: [placePath(places, place.id), spot.section].filter(Boolean).join(' › ') }
 }

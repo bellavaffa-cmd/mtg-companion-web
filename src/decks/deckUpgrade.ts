@@ -251,7 +251,7 @@ export function upgradeSummary(swaps: UpgradeSwap[], money: (usd: number) => str
   const places = new Set(swaps.filter((s) => s.add.spare > 0 && s.add.placeKey).map((s) => s.add.placeKey)).size
   const parts = [`${n} upgrade${n === 1 ? '' : 's'} from your cards`]
   if (saved > 0) parts.push(`${money(saved)} of cards you already own`)
-  if (places > 0) parts.push(`pull from ${places} place${places === 1 ? '' : 's'}`)
+  if (places > 0) parts.push(`pull from ${places} location${places === 1 ? '' : 's'}`)
   return parts.join(' · ')
 }
 

@@ -89,7 +89,7 @@ export function SellPage() {
         <PageHeader title="Pull list" eyebrow="To sell" onBack={() => setPulling(false)} />
         <div className="content-scroll pull-page">
           <div className="storage-progress">
-            <div className="pull-progress-h"><b>{pulled} of {list.total} pulled</b><span>{list.places} {list.places === 1 ? 'place' : 'places'}</span></div>
+            <div className="pull-progress-h"><b>{pulled} of {list.total} pulled</b><span>{list.places} {list.places === 1 ? 'location' : 'locations'}</span></div>
             <div className="storage-bar"><div style={{ width: `${list.total ? Math.round((pulled / list.total) * 100) : 0}%` }} /></div>
           </div>
           <div className="pull-groups">

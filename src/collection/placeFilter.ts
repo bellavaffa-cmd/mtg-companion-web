@@ -28,7 +28,7 @@ export interface CardsFilter {
 }
 
 /** The quick filter for copies their place's rules say don't belong there. */
-export const MISFITS_CHIP = 'Doesn’t fit its place'
+export const MISFITS_CHIP = 'Doesn’t fit its location'
 
 export const NO_CARDS_FILTER: CardsFilter = { query: '', basic: NO_COLLECTION_FILTER, advanced: NO_ADVANCED_FILTER, sparesOnly: false }
 

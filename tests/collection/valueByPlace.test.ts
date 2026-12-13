@@ -46,7 +46,7 @@ test('every copy owned, by where it is', () => {
   assert.deepEqual(ROWS.map((r) => `${r.name}${r.foil ? ' foil' : ''} ×${r.qty} · ${r.where}${r.spot ? ` · ${r.spot}` : ''} · ${r.unitUsd ?? '-'}`), [
     'Lightning Bolt ×2 · Shelf › Red box · Red · 1.5',
     'Lightning Bolt foil ×1 · Rares binder · Page 1, slot 2 · 12.25',
-    'Opt ×2 · No place yet · 0.1',
+    'Opt ×2 · No location yet · 0.1',
     'Mystery, the "Card" ×1 · Rares binder · Page 1, slot 1 · -',
     'Sol Ring ×1 · Deck boxes › Atraxa · 2',
     'Sol Ring ×1 · Lent out › Sam · 2',
@@ -54,14 +54,14 @@ test('every copy owned, by where it is', () => {
   ])
 })
 
-test('the total and each place, the most valuable first and no place last', () => {
+test('the total and each location, the most valuable first and no location last', () => {
   const v = valueGroups(ROWS, COLS)
   assert.deepEqual(v.groups.map((g) => `${g.label} (${g.detail}) ${g.usd.toFixed(2)} ×${g.copies}`), [
     'Rares binder () 12.25 ×2',
     'Red box (Shelf) 3.00 ×2',
     'Lent out () 2.10 ×2',
     'Deck boxes () 2.00 ×1',
-    'No place yet () 0.20 ×2',
+    'No location yet () 0.20 ×2',
   ])
   assert.equal(v.usd.toFixed(2), '19.55')
   assert.equal(v.copies, 9)
@@ -73,7 +73,7 @@ test('the spreadsheet, in the currency chosen', () => {
     'Sol Ring,CMM,410,Normal,,,1,Deck boxes › Atraxa,,1.60,1.60',
     'Opt,XLN,65,Normal,,,1,Lent out › Sam,,0.08,0.08',
     'Sol Ring,CMM,410,Normal,,,1,Lent out › Sam,,1.60,1.60',
-    'Opt,XLN,65,Normal,,,2,No place yet,,0.08,0.16',
+    'Opt,XLN,65,Normal,,,2,No location yet,,0.08,0.16',
     '"Mystery, the ""Card""",,,Normal,,,1,Rares binder,"Page 1, slot 1",,',
     'Lightning Bolt,M10,146,Foil,Near Mint,Japanese,1,Rares binder,"Page 1, slot 2",9.80,9.80',
     'Lightning Bolt,M10,146,Normal,Near Mint,Japanese,2,Shelf › Red box,Red,1.20,2.40',

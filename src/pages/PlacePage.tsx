@@ -117,8 +117,8 @@ export function PlacePage() {
   if (!place) {
     return (
       <>
-        <PageHeader title="Place" onBack={back} />
-        <div className="content-scroll"><div className="empty-state"><Icon name="shelves" /><div>This place isn't here any more.</div></div></div>
+        <PageHeader title="Location" onBack={back} />
+        <div className="content-scroll"><div className="empty-state"><Icon name="shelves" /><div>This location isn't here any more.</div></div></div>
       </>
     )
   }
@@ -156,7 +156,7 @@ export function PlacePage() {
     ? { value: binder.pages.length, label: binder.pages.length === 1 ? 'page' : 'pages' }
     : place.kind === 'BOX' || (place.sections?.length ?? 0) > 0
       ? { value: sectionsOf(place, cards).filter((s) => s.name !== null).length, label: 'sections' }
-      : { value: inside.length, label: inside.length === 1 ? 'place inside' : 'places inside' }
+      : { value: inside.length, label: inside.length === 1 ? 'location inside' : 'locations inside' }
   const openCard = (c: PlacedCard) => navigate(`/card/${encodeURIComponent(c.entry.name)}?id=${c.entry.scryfallId}`)
   const pocketsInUse = binder ? binderPockets(place, cards) : []
   const waiting = binder ? looseCopies(place, cards).length : 0
@@ -252,7 +252,7 @@ export function PlacePage() {
         {found.length > 0 && (
           <button type="button" className="storage-row storage-card press" onClick={() => setReviewing(true)}>
             <Icon name="rule" className="storage-icon gold" />
-            <div className="storage-text"><b>{(() => { const n = found.reduce((t, m) => t + m.card.line.qty, 0); return `${n} ${n === 1 ? 'card doesn’t' : 'cards don’t'} fit this place’s rules` })()}</b></div>
+            <div className="storage-text"><b>{(() => { const n = found.reduce((t, m) => t + m.card.line.qty, 0); return `${n} ${n === 1 ? 'card doesn’t' : 'cards don’t'} fit this location’s rules` })()}</b></div>
             <span className="storage-n">Review</span>
           </button>
         )}
@@ -352,12 +352,12 @@ export function PlacePage() {
           title={place.name}
           subtitle={placeSubtitle(place)}
           actions={[
-            { label: 'Change place', icon: 'edit', detail: 'Its name, what it is, where it sits', onClick: () => setEditing(true) },
-            { label: 'New place inside', icon: 'add', detail: `A box or binder in ${place.name}`, onClick: () => setAdding(true) },
+            { label: 'Change location', icon: 'edit', detail: 'Its name, what it is, where it sits', onClick: () => setEditing(true) },
+            { label: 'New location inside', icon: 'add', detail: `A box or binder in ${place.name}`, onClick: () => setAdding(true) },
             { label: 'Change size', icon: 'inventory_2', detail: place.kind === 'BINDER' ? 'Its pages, for how full it is' : 'The cards it holds, for how full it is', onClick: () => setSizing(true) },
             { label: 'Import a list or CSV', icon: 'playlist_add', detail: 'From ManaBox, Moxfield and the like — each card put away here', onClick: () => setImporting(true) },
             { label: 'Lend cards from here', icon: 'handshake', detail: 'Tick the cards, then who has them', onClick: () => navigate(`/loans/lend?place=${encodeURIComponent(place.id)}`) },
-            { label: 'Delete place', icon: 'delete', tone: 'danger', detail: 'Its cards stay in your collection, with no place', onClick: () => setDeleting(true) },
+            { label: 'Delete location', icon: 'delete', tone: 'danger', detail: 'Its cards stay in your collection, with no location', onClick: () => setDeleting(true) },
           ]}
           onClose={() => setMore(false)}
         />
@@ -373,7 +373,7 @@ export function PlacePage() {
               detail: `${going.section ?? `Whole ${place.kind === 'BINDER' ? 'binder' : 'box'}`} · ${going.scans.length} scanned`,
               onClick: () => startCheck(going.section, false),
             }] : []),
-            { label: `Whole ${place.kind === 'BINDER' ? 'binder' : place.kind === 'BOX' ? 'box' : 'place'}`, icon: PLACE_ICONS[place.kind], detail: 'Every section', onClick: () => startCheck(null, true) },
+            { label: `Whole ${place.kind === 'BINDER' ? 'binder' : place.kind === 'BOX' ? 'box' : 'location'}`, icon: PLACE_ICONS[place.kind], detail: 'Every section', onClick: () => startCheck(null, true) },
             ...sectionNames.map((name) => ({ label: name, icon: 'label', detail: 'Only this section', onClick: () => startCheck(name, true) })),
           ]}
           onClose={() => setChecking(false)}
@@ -458,13 +458,13 @@ export function PlacePage() {
           actions={
             <>
               <button type="button" className="btn line" onClick={() => setDeleting(false)}>Cancel</button>
-              <button type="button" className="btn danger" onClick={() => { changeStorage((c) => deletePlace(c, place.id)); setDeleting(false); back() }}>Delete place</button>
+              <button type="button" className="btn danger" onClick={() => { changeStorage((c) => deletePlace(c, place.id)); setDeleting(false); back() }}>Delete location</button>
             </>
           }
         >
           <p className="muted" style={{ margin: 0 }}>
-            Its {cards.length > 0 ? `${cards.reduce((n, c) => n + c.line.qty, 0)} copies stay in your collection with no place` : 'cards stay in your collection'}
-            {inside.length > 0 ? ', and the places inside it move up a level' : ''}. Here and on your other devices.
+            Its {cards.length > 0 ? `${cards.reduce((n, c) => n + c.line.qty, 0)} copies stay in your collection with no location` : 'cards stay in your collection'}
+            {inside.length > 0 ? ', and the locations inside it move up a level' : ''}. Here and on your other devices.
           </p>
         </Dialog>
       )}

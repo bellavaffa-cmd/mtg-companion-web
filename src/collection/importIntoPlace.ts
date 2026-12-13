@@ -96,8 +96,8 @@ export function placeImportCards(result: ImportResult): PlaceImportCard[] {
 export function placeImportNote(c: PlaceImportCounts, place: string): string {
   const parts = [
     c.added > 0 ? `${c.added} added` : null,
-    c.placed > 0 ? `${c.placed} you had with no place given this one` : null,
-    c.moved > 0 ? `${c.moved} moved here from other places` : null,
+    c.placed > 0 ? `${c.placed} you had with no location given this one` : null,
+    c.moved > 0 ? `${c.moved} moved here from other locations` : null,
     c.alreadyHere > 0 ? `${c.alreadyHere} already here` : null,
   ].filter(Boolean)
   const n = placeImportTotal(c)

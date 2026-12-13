@@ -18,10 +18,10 @@ test('the words for each move', () => {
   const words = (m: CopyMove) => `${m.title} | ${m.detail ?? ''} | ${(m.places ?? []).join(',')}`
   assert.equal(words(addedMove(NOW, ring, 1, null, 'from a trade with Priya')), 'Added to your collection | from a trade with Priya | ')
   assert.equal(words(addedMove(NOW, ring, 2, red, 'Booster box, Duskmourn')), 'Added to your collection ×2 | into Red box · Booster box, Duskmourn | red')
-  assert.equal(words(putAwayMove(NOW, ring, 1, red, null, 'by scanning')), 'Put away in Red box | from no place, by scanning | red')
+  assert.equal(words(putAwayMove(NOW, ring, 1, red, null, 'by scanning')), 'Put away in Red box | from no location, by scanning | red')
   assert.equal(words(putAwayMove(NOW, ring, 1, red, { id: '', name: 'Unsorted' })), 'Put away in Red box | from Unsorted | red')
   assert.equal(words(movedMove(NOW, ring, 1, red, rares)), 'Moved to Rares binder | from Red box | red,rares')
-  assert.equal(words(movedMove(NOW, ring, 3, red, null)), 'Taken off its place ×3 | from Red box | red')
+  assert.equal(words(movedMove(NOW, ring, 3, red, null)), 'Taken off its location ×3 | from Red box | red')
   assert.equal(words(pulledMove(NOW, ring, 1, 'Atraxa', { id: 'red', name: 'Red box › Colourless' })), 'Pulled into Atraxa deck | from Red box › Colourless | red')
   assert.equal(words(putBackMove(NOW, ring, 1, 'Atraxa', red)), 'Put back in Red box | from Atraxa deck | red')
   assert.equal(words(putBackMove(NOW, ring, 1, 'Atraxa', null)), 'Taken out of Atraxa deck | from Atraxa deck | ')
@@ -40,7 +40,7 @@ test('moves are kept a year, and no more than the newest few thousand', () => {
   assert.equal(kept[0].at, NOW - 1000 + 3)
 })
 
-test("a card's moves and a place's, newest first", () => {
+test("a card's moves and a location's, newest first", () => {
   const log = appendMoves([], [
     putAwayMove(NOW - 3 * DAY, ring, 1, red, null),
     pulledMove(NOW - 2 * DAY, ring, 1, 'Atraxa', red),

@@ -51,7 +51,7 @@ test('moving some of a binder card takes the regular copies first, never more th
   assert.deepEqual(takeCopies({ quantity: 1, foilQuantity: 0 }, 5), { quantity: 1, foilQuantity: 0 })
 })
 
-test('a sideboard is a place in a deck, and a new card says which printing it goes in as', () => {
+test('a sideboard is a location in a deck, and a new card says which printing it goes in as', () => {
   assert.equal(doneMessage('move', 'Duress', deckPlace('Burn', false, true)), 'Moved Duress to Burn · Sideboard')
   assert.equal(printingLine({ set: 'ltc', collector_number: '285' }), 'Printing: LTC #285')
   assert.equal(printingLine({}), 'Printing: this one')

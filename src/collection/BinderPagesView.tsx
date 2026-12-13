@@ -222,7 +222,7 @@ function MoveDialog({ place, card, from, occupied, nameAt, facts, onDone }: {
       onDismiss={() => onDone(null)}
       actions={
         <>
-          <button type="button" className="btn line" onClick={() => setPicking(true)}>Another place…</button>
+          <button type="button" className="btn line" onClick={() => setPicking(true)}>Another location…</button>
           <button type="button" className="btn gold" disabled={!valid} onClick={moveHere}>{there ? 'Swap' : 'Move here'}</button>
         </>
       }

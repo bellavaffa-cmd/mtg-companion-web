@@ -190,7 +190,7 @@ export function upkeep({ collections, decks, now, today, nights = [], pulls = []
   if (summary.unplaced > 0) {
     items.push({
       kind: 'PUT_AWAY',
-      title: `${summary.unplaced} ${summary.unplaced === 1 ? 'copy has' : 'copies have'} no place`,
+      title: `${summary.unplaced} ${summary.unplaced === 1 ? 'copy has' : 'copies have'} no location`,
       detail: unplacedHint(collections, decks, lastImport, now, utc),
       action: 'Put away',
     })

@@ -95,7 +95,7 @@ export function PutBackPage() {
             <div className="storage-progress">
               <div className="pull-progress-h"><b>Where should the cards go?</b><span>{done_} of {list.total} put back</span></div>
               <SegmentedTabs
-                labels={['Where they came from', 'Best place by rule']}
+                labels={['Where they came from', 'Best location by rule']}
                 selected={MODES.indexOf(mode)}
                 onSelect={(i) => { setMode(MODES[i]); save(ticked, MODES[i]) }}
               />
@@ -149,7 +149,7 @@ export function PutBackPage() {
           }
         >
           <p className="muted" style={{ margin: 0 }}>
-            Its {list.total} {list.total === 1 ? 'card goes' : 'cards go'} back into your collection at the places on this list
+            Its {list.total} {list.total === 1 ? 'card goes' : 'cards go'} back into your collection at the locations on this list
             {done_ < list.total ? ', ticked or not' : ''}. The list stays, as a virtual deck, so you can build it again.
           </p>
         </Dialog>
@@ -157,8 +157,8 @@ export function PutBackPage() {
       {done && (
         <Dialog title="Taken apart" onDismiss={() => { setDone(null); back() }} actions={<button type="button" className="btn gold" onClick={() => { setDone(null); back() }}>Done</button>}>
           <p className="muted" style={{ margin: 0 }}>
-            {done.placed > 0 && `${done.placed} ${done.placed === 1 ? 'card is' : 'cards are'} back in their places. `}
-            {done.unplaced > 0 && `${done.unplaced} ${done.unplaced === 1 ? 'is' : 'are'} in No binder with no place yet. `}
+            {done.placed > 0 && `${done.placed} ${done.placed === 1 ? 'card is' : 'cards are'} back in their locations. `}
+            {done.unplaced > 0 && `${done.unplaced} ${done.unplaced === 1 ? 'is' : 'are'} in No binder with no location yet. `}
             {deck.name} is a virtual deck now.
           </p>
         </Dialog>

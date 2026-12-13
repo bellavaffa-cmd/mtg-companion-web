@@ -1001,7 +1001,7 @@ export function DeckDetailPage() {
             { label: 'History', icon: 'history', detail: 'Every change to the list, and versions saved by name', onClick: () => navigate(`/decks/${deck.id}/history`) },
             // Building it from storage, and taking it apart again (collection/pullList.ts).
             ...(!holdsCards(deck)
-              ? [{ label: 'Build this deck', icon: 'inventory_2', detail: 'A pull list: its cards, place by place', onClick: () => navigate(`/decks/${deck.id}/pull`) }]
+              ? [{ label: 'Build this deck', icon: 'inventory_2', detail: 'A pull list: its cards, location by location', onClick: () => navigate(`/decks/${deck.id}/pull`) }]
               : pullNeeds(deck).length > 0
                 ? [{ label: 'Pull list', icon: 'inventory_2', detail: 'Fetch the cards it still needs from storage', onClick: () => navigate(`/decks/${deck.id}/pull`) }]
                 : []),

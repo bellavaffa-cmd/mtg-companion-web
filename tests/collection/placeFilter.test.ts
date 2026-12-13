@@ -165,7 +165,7 @@ test("the Storage tab's heading", () => {
   assert.equal(storageMatchingTitle(f({ sparesOnly: true, basic: basic({ type: 'land' }) })), 'Cards in storage matching your filters')
 })
 
-test("results grouped by place › section in walking order, each row's place chip", () => {
+test("results grouped by location › section in walking order, each row's location chip", () => {
   const groups = copiesByPlace([...ALL].reverse(), PLACES)
   assert.deepEqual(groups.map((g) => `${g.title} (${g.detail}): ${names(g.copies).join(', ')}`), [
     'Red box › Blue (Shelf, study): Counterspell ×1',
@@ -180,7 +180,7 @@ test("results grouped by place › section in walking order, each row's place ch
   assert.equal(copyChip(ATRAXA, rares).page, 2)
 })
 
-test('Walk this list: the copies as a pull list, place by place', () => {
+test('Walk this list: the copies as a pull list, location by location', () => {
   const list = walkPullList(filterCopies(ALL, f({ basic: basic({ colors: ['R'] }) }), FACTS), PLACES)
   assert.deepEqual(list.groups.map((g) => [g.title, g.rows.map((r) => `${r.name} ×${r.qty}${r.hint ? ` — ${r.hint}` : ''}`)]), [
     ['Red box › Red', ['Goblin Guide ×1 — around “G”', 'Lightning Bolt ×2 — around “L”']],
@@ -194,7 +194,7 @@ test('Walk this list: the copies as a pull list, place by place', () => {
   assert.equal(new Set(list.groups.flatMap((g) => g.rows.map((r) => r.key))).size, 3)
 })
 
-test('filters are kept per place while the app runs, and forgotten when cleared', () => {
+test('filters are kept per location while the app runs, and forgotten when cleared', () => {
   let memory: FilterMemory = new Map()
   memory = withFilter(memory, 'red', f({ query: 'bolt' }))
   memory = withFilter(memory, STORAGE_FILTER_KEY, f({ sparesOnly: true }))

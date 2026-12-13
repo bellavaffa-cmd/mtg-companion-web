@@ -46,7 +46,7 @@ test('normalize and match', () => {
   assert.equal(matchScore(ring, ''), 0)
 })
 
-test('a card with every place its copies are', () => {
+test('a card with every location its copies are', () => {
   const found = findIn(index, 'sol ri')
   assert.deepEqual(found.cards.map((c) => c.name), ['Sol Ring'])
   const ring = found.cards[0]
@@ -63,9 +63,9 @@ test('a card with every place its copies are', () => {
   assert.deepEqual(findIn(index, 'sol').decks, [{ id: 'sol', name: 'Solar flare', line: 'Modern' }])
 })
 
-test('copies with no place, to sell, and cards only in decks as proxies', () => {
+test('copies with no location, to sell, and cards only in decks as proxies', () => {
   const bolt = findIn(index, 'bolt').cards[0]
-  assert.deepEqual(bolt.chips.map(chipLabel), ['No place ×3', 'To sell ×2'])
+  assert.deepEqual(bolt.chips.map(chipLabel), ['No location ×3', 'To sell ×2'])
   const gob = findIn(index, 'goblin guide').cards[0]
   assert.equal(gob.copies, 0)
   assert.equal(copiesLine(gob), 'Proxy only')
@@ -74,10 +74,10 @@ test('copies with no place, to sell, and cards only in decks as proxies', () => 
   assert.equal(findIn(index, 'mox').cards.length, 0)
 })
 
-test('places, with what is inside', () => {
+test('locations, with what is inside', () => {
   const found = findIn(index, 'shelf')
-  assert.deepEqual(found.places, [{ id: 'shelf', name: 'Shelf, study', line: '3 places inside' }])
-  assert.deepEqual(findIn(index, 'red').places, [{ id: 'red', name: 'Red box', line: '1 place inside · in Shelf, study' }])
+  assert.deepEqual(found.places, [{ id: 'shelf', name: 'Shelf, study', line: '3 locations inside' }])
+  assert.deepEqual(findIn(index, 'red').places, [{ id: 'red', name: 'Red box', line: '1 location inside · in Shelf, study' }])
   assert.deepEqual(findIn(index, 'blue').places, [{ id: 'blue', name: 'Blue box', line: 'Box · 0 copies · in Shelf, study' }])
 })
 

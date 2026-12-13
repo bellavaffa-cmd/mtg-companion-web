@@ -240,10 +240,10 @@ export function AdvancedFilterPage({ basic, advanced, countFor, binders, places 
               {binders.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
           </Field>
-          <Field label="Place">
-            <select className="input" aria-label="Place" value={a.place} onChange={(e) => set('place', e.target.value)}>
-              <option value="">Any place</option>
-              <option value={NO_PLACE}>No place yet</option>
+          <Field label="Location">
+            <select className="input" aria-label="Location" value={a.place} onChange={(e) => set('place', e.target.value)}>
+              <option value="">Any location</option>
+              <option value={NO_PLACE}>No location yet</option>
               {places.map((x) => <option key={x.id} value={x.id}>{`${'\u2003'.repeat(x.depth)}${x.name}`}</option>)}
             </select>
           </Field>

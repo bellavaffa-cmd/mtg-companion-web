@@ -101,7 +101,7 @@ export const putAwayMove = (at: number, card: { name: string; scryfallId?: strin
   tidyMove({
     at, kind: 'PUT_AWAY', name: card.name, scryfallId: card.scryfallId, qty,
     title: `Put away in ${to.name}${times(qty)}`,
-    detail: [`from ${from?.name ?? 'no place'}`, how ?? ''].filter(Boolean).join(', '),
+    detail: [`from ${from?.name ?? 'no location'}`, how ?? ''].filter(Boolean).join(', '),
     places: [to.id, ...(from ? [from.id] : [])],
   })
 
@@ -109,8 +109,8 @@ export const putAwayMove = (at: number, card: { name: string; scryfallId?: strin
 export const movedMove = (at: number, card: { name: string; scryfallId?: string }, qty: number, from: { id: string; name: string } | null, to: { id: string; name: string } | null): CopyMove =>
   tidyMove({
     at, kind: 'MOVED', name: card.name, scryfallId: card.scryfallId, qty,
-    title: to ? `Moved to ${to.name}${times(qty)}` : `Taken off its place${times(qty)}`,
-    detail: from ? `from ${from.name}` : 'from no place',
+    title: to ? `Moved to ${to.name}${times(qty)}` : `Taken off its location${times(qty)}`,
+    detail: from ? `from ${from.name}` : 'from no location',
     places: [...(from ? [from.id] : []), ...(to ? [to.id] : [])],
   })
 
@@ -119,7 +119,7 @@ export const pulledMove = (at: number, card: { name: string; scryfallId?: string
   tidyMove({
     at, kind: 'PULLED', name: card.name, scryfallId: card.scryfallId, qty,
     title: `Pulled into ${deck} deck${times(qty)}`,
-    detail: from ? `from ${from.name}` : 'from no place',
+    detail: from ? `from ${from.name}` : 'from no location',
     places: from ? [from.id] : [],
   })
 

@@ -42,7 +42,7 @@ export function PlaceLabelPage() {
     return (
       <>
         <PageHeader title="Label" onBack={back} />
-        <div className="content-scroll"><div className="empty-state"><Icon name="shelves" /><div>This place isn't here any more.</div></div></div>
+        <div className="content-scroll"><div className="empty-state"><Icon name="shelves" /><div>This location isn't here any more.</div></div></div>
       </>
     )
   }
@@ -87,7 +87,7 @@ export function PlaceLabelPage() {
               </button>
             ))}
           </div>
-          <span className="dim">The code only names the place, so the label stays right as cards come and go.</span>
+          <span className="dim">The code only names the location, so the label stays right as cards come and go.</span>
         </div>
       </div>
       <div className="pull-bar">

@@ -124,7 +124,7 @@ export function PullListPage() {
     recordMoves(list.groups.flatMap((g) => g.rows).filter((r) => ticked.has(r.key) && r.source.kind !== 'missing' && r.source.kind !== 'basic').map((r) => {
       const src = r.source
       const from = src.kind === 'place'
-        ? { id: src.line.placeId, name: [places.find((p) => p.id === src.line.placeId)?.name ?? 'a place', src.line.section].filter(Boolean).join(' › ') }
+        ? { id: src.line.placeId, name: [places.find((p) => p.id === src.line.placeId)?.name ?? 'a location', src.line.section].filter(Boolean).join(' › ') }
         : src.kind === 'deck' ? { id: '', name: `${decks.find((x) => x.id === src.deckId)?.name ?? 'another'} deck` } : null
       return pulledMove(at, { name: r.name, scryfallId: r.scryfallId }, r.qty, deck.name, from)
     }))
@@ -159,13 +159,13 @@ export function PullListPage() {
             <div className="storage-progress">
               <div className="pull-progress-h">
                 <b>{pulled} of {list.total} pulled</b>
-                <span>{list.places} {list.places === 1 ? 'place' : 'places'}{toBuy > 0 ? ` · ${toBuy} to buy` : ''}</span>
+                <span>{list.places} {list.places === 1 ? 'location' : 'locations'}{toBuy > 0 ? ` · ${toBuy} to buy` : ''}</span>
               </div>
               <div className="storage-bar"><div style={{ width: `${list.total ? Math.round((pulled / list.total) * 100) : 0}%` }} /></div>
             </div>
 
             <div className="chips wrap pull-chips">
-              <button type="button" className={`pull-chip${view === 'place' ? ' on' : ''}`} aria-pressed={view === 'place'} onClick={() => setView('place')}>By place</button>
+              <button type="button" className={`pull-chip${view === 'place' ? ' on' : ''}`} aria-pressed={view === 'place'} onClick={() => setView('place')}>By location</button>
               <button type="button" className={`pull-chip${view === 'az' ? ' on' : ''}`} aria-pressed={view === 'az'} onClick={() => setView('az')}>A–Z</button>
               <button type="button" className={`pull-chip${hidePulled ? ' on' : ''}`} aria-pressed={hidePulled} onClick={() => setHidePulled((h) => !h)}>Hide pulled</button>
               {filterPlace && (
@@ -319,7 +319,7 @@ export function PullListPage() {
           }
         >
           <p className="muted" style={{ margin: 0 }}>
-            The {pulled === 1 ? 'card leaves its' : 'cards leave their'} places and {pulled === 1 ? 'counts' : 'count'} as in {deck.name}.
+            The {pulled === 1 ? 'card leaves its' : 'cards leave their'} locations and {pulled === 1 ? 'counts' : 'count'} as in {deck.name}.
             {!holdsCards(deck) && ` ${deck.name} becomes a physical deck; the cards not pulled yet count as its proxies.`}
           </p>
         </Dialog>

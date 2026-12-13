@@ -30,13 +30,13 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: 'search',
     title: 'One search',
-    body: "It searches the tab you're on. Search everywhere, at the bottom, finds your cards, places and decks at once.",
+    body: "It searches the tab you're on. Search everywhere, at the bottom, finds your cards, locations and decks at once.",
     cta: { label: 'Try it', action: 'find' },
   },
   {
     target: 'cards',
     title: 'Every card says where it is',
-    body: "Each card shows its box, deck or who borrowed it. No place yet puts it away. Group by set, binder or place, or show only what's lent out, for sale or graded.",
+    body: "Each card shows its box, deck or who borrowed it. No location yet puts it away. Group by set, binder or location, or show only what's lent out, for sale or graded.",
   },
   {
     target: 'header',

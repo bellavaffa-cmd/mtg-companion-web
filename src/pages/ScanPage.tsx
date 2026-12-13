@@ -535,7 +535,7 @@ export function ScanPage() {
   const sorting = (sortMode && !!sort) || (recipeMode && !!recipe)
   const waitingLine = scannerMode === 'sort' && !sorting ? 'Start the sort first — or pick a recipe'
     : scannerMode === 'putAway' && !target && !putAwayAuto ? 'Pick where the cards go first'
-      : scannerMode === 'check' && !(check && checkPlace) ? 'Pick the place to check first'
+      : scannerMode === 'check' && !(check && checkPlace) ? 'Pick the location to check first'
         : null
   /** Read by addScanned: cards wait while a mode needs its place or recipe, or the recipe picker is up. */
   const waiting = useRef<string | null>(null)
@@ -605,7 +605,7 @@ export function ScanPage() {
     } else {
       const was = lastCheck.current
       if (was && places.some((p) => p.id === was)) chooseCheck(was)
-      else { go({ mode: 'check' }); setStatus('Pick the place to check') }
+      else { go({ mode: 'check' }); setStatus('Pick the location to check') }
     }
   }
   /** A tap on the switch: asking first about the Add cards list when it's needed. */
@@ -953,7 +953,7 @@ export function ScanPage() {
         return id
       }
       // Let the app choose, and no box's rule fits it: it waits in Add cards.
-      note = ' — no place fits it, so it’s in Add cards: choose a place, or make a rule for cards like it'
+      note = ' — no location fits it, so it’s in Add cards: choose a location, or make a rule for cards like it'
     }
     setPanel((p) => ({ ...p, rows: [...p.rows, id] }))
     setScanned((list) => {
@@ -1606,14 +1606,14 @@ export function ScanPage() {
             <span>Checking: {[placePath(placesOf(collections), checkPlace.id), check.section].filter(Boolean).join(' › ')}</span>
             {check.section !== null && (
               <button type="button" className="pull-chip" onClick={() => changeCheck({ ...check, section: null })}>
-                Whole {checkPlace.kind === 'BINDER' ? 'binder' : checkPlace.kind === 'BOX' ? 'box' : 'place'}
+                Whole {checkPlace.kind === 'BINDER' ? 'binder' : checkPlace.kind === 'BOX' ? 'box' : 'location'}
               </button>
             )}
           </div>
         )}
         {(target || putAwayAuto) && (
-          <button type="button" className="putaway-target" onClick={() => setChoosingPlace(true)} aria-label={`Putting away into ${target ? target.name : 'the place whose rules fit'} — change`}>
-            <span>Putting away into: {target ? target.name : 'the place whose rules fit'}</span>
+          <button type="button" className="putaway-target" onClick={() => setChoosingPlace(true)} aria-label={`Putting away into ${target ? target.name : 'the location whose rules fit'} — change`}>
+            <span>Putting away into: {target ? target.name : 'the location whose rules fit'}</span>
             <Icon name="expand_more" aria-hidden />
           </button>
         )}
@@ -1712,21 +1712,21 @@ export function ScanPage() {
             <h2 id="scan-prompt-h">Put cards away</h2>
             <p>
               Pick the box or binder, and each card you scan goes straight in.
-              {canLetAppChoose(placesOf(collections)) && ' Or let the app choose: each card goes to the first place whose rules fit it (Storage › Rule order).'}
+              {canLetAppChoose(placesOf(collections)) && ' Or let the app choose: each card goes to the first location whose rules fit it (Storage › Rule order).'}
             </p>
             <div className="scan-mode-actions">
-              <button type="button" className="btn gold" onClick={() => setChoosingPlace(true)}>Pick a place</button>
+              <button type="button" className="btn gold" onClick={() => setChoosingPlace(true)}>Pick a location</button>
               {canLetAppChoose(placesOf(collections)) && (
-                <button type="button" className="btn line" onClick={() => { go({ putAway: PUT_AWAY_BY_RULE }); setStatus('Each card goes to the place whose rules fit it') }}>Let the app choose</button>
+                <button type="button" className="btn line" onClick={() => { go({ putAway: PUT_AWAY_BY_RULE }); setStatus('Each card goes to the location whose rules fit it') }}>Let the app choose</button>
               )}
             </div>
           </section>
         )}
         {scannerMode === 'check' && !(check && checkPlace) && (
           <section className="scan-mode-prompt" aria-labelledby="scan-prompt-h">
-            <h2 id="scan-prompt-h">Check a place</h2>
+            <h2 id="scan-prompt-h">Check a location</h2>
             <p>Scan everything in it, one card at a time: you'll see what's missing and what doesn't belong.</p>
-            <button type="button" className="btn gold block" onClick={() => setChoosingCheck(true)}>Pick a place</button>
+            <button type="button" className="btn gold block" onClick={() => setChoosingCheck(true)}>Pick a location</button>
           </section>
         )}
         {sortMode && sort && <SortPilePanel session={sort} onChange={setSort} onDone={fileSort} />}

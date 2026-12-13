@@ -77,7 +77,7 @@ export function FindAnythingPage() {
           )}
           {result.places.length > 0 && (
             <section className="find-section">
-              <h2>Places</h2>
+              <h2>Locations</h2>
               {result.places.map((p) => (
                 <button key={p.id} type="button" className="find-row press" onClick={() => navigate(`/collections/place/${p.id}`)}>
                   <b>{p.name}</b><span>{p.line}</span>

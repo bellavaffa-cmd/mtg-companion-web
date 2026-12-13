@@ -218,7 +218,7 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
       </p>
       {intoPlace && (
         <p className="dim" style={{ marginTop: 0 }}>
-          Every card goes into {intoPlace.name}, as if you'd scanned it there: copies you own with no place are given it, copies elsewhere move here, and cards you don't own yet are added.
+          Every card goes into {intoPlace.name}, as if you'd scanned it there: copies you own with no location are given it, copies elsewhere move here, and cards you don't own yet are added.
         </p>
       )}
       {!collection && !intoPlace && (
@@ -282,7 +282,7 @@ function ImportPlaces({ counts, targets, disabled, onPick }: {
   return (
     <div className="import-places">
       <b>Import with locations</b>
-      <p className="muted">We found a column that looks like where cards are kept. Match each value to a place.</p>
+      <p className="muted">We found a column that looks like where cards are kept. Match each value to a location.</p>
       {counts.map((c) => {
         const key = locationKey(c.value)
         return (
@@ -299,14 +299,14 @@ function ImportPlaces({ counts, targets, disabled, onPick }: {
                 onPick(key, v === 'new' ? { kind: 'new' } : v === 'none' ? { kind: 'none' } : { kind: 'place', placeId: v.slice('place:'.length) })
               }}
             >
-              <option value="none">No place yet</option>
-              {c.value && <option value="new">Make a new place</option>}
+              <option value="none">No location yet</option>
+              {c.value && <option value="new">Make a new location</option>}
               {tree.map((n) => <option key={n.place.id} value={`place:${n.place.id}`}>{`→ ${' '.repeat(n.depth * 2)}${n.place.name}`}</option>)}
             </select>
           </div>
         )
       })}
-      <p className="dim">Works with Manabind exports and other apps' CSV files that have a binder, box or location column. Exports now include places too.</p>
+      <p className="dim">Works with Manabind exports and other apps' CSV files that have a binder, box or location column. Exports now include locations too.</p>
     </div>
   )
 }

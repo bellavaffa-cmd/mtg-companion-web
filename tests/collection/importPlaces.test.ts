@@ -45,7 +45,7 @@ test('each value is counted, blanks last', () => {
   assert.deepEqual(locationCounts(parseCardList('4 Lightning Bolt').lines), [])
 })
 
-test('values start matched to the place of that name', () => {
+test('values start matched to the location of that name', () => {
   const places: StoragePlace[] = [
     { id: 'shelf', name: 'Shelf', kind: 'SHELF', createdAt: 0 },
     { id: 'red', name: 'Red box', kind: 'BOX', parentId: 'shelf', createdAt: 0 },
@@ -65,7 +65,7 @@ test('values start matched to the place of that name', () => {
   assert.equal(importedPlaceKind('Rares', 'Location'), 'BOX')
 })
 
-test('imported copies get their places', () => {
+test('imported copies get their locations', () => {
   const pile: Collection = {
     id: 'unsorted', name: 'Unsorted', createdAt: 0, type: 'OWNED',
     entries: [entry(sol, 'Sol Ring', 6), entry(bolt, 'Lightning Bolt', 4, 1)],
@@ -89,7 +89,7 @@ test('imported copies get their places', () => {
   assert.equal(applyImportedPlaces([pile], 'unsorted', placements, new Map(), null, 0, () => 'x')[0], pile)
 })
 
-test('the CSV export carries places and reads back where it was', () => {
+test('the CSV export carries locations and reads back where it was', () => {
   const places: StoragePlace[] = [{ id: 'red', name: 'Red box', kind: 'BOX', createdAt: 0 }, { id: 'rares', name: 'Rares binder', kind: 'BINDER', createdAt: 0 }]
   const entries = [
     entry(sol, 'Sol Ring', 3, 1, [{ placeId: 'red', qty: 2 }, { placeId: 'rares', qty: 1, foil: true }]),

@@ -1,5 +1,5 @@
 {
-  "about": "A place's rules (storageRules.ts / StorageRules.kt). Run by both apps: tests/collection/storageRules.test.ts and StorageRulesTest.kt. A card here is its Scryfall facts; each test makes the sorting facts, the filter panel's facts and the Advanced filters' facts from it. noData: the card's data isn't here.",
+  "about": "A location's rules (storageRules.ts / StorageRules.kt). Run by both apps: tests/collection/storageRules.test.ts and StorageRulesTest.kt. A card here is its Scryfall facts; each test makes the sorting facts, the filter panel's facts and the Advanced filters' facts from it. noData: the card's data isn't here.",
   "cards": {
     "counterspell": { "name": "Counterspell", "colors": ["U"], "colorIdentity": ["U"], "typeLine": "Instant", "set": "ema", "collectorNumber": "49", "cmc": 2, "rarity": "uncommon", "usd": 1.5, "text": "Counter target spell." },
     "brainstorm": { "name": "Brainstorm", "colors": ["U"], "colorIdentity": ["U"], "typeLine": "Instant", "set": "ema", "collectorNumber": "40", "cmc": 1, "rarity": "common", "usd": 0.8 },
@@ -45,7 +45,7 @@
     { "card": "solring", "place": "bulk" },
     { "card": "elves", "place": "trade", "why": "tagged trade (any case)" },
     { "card": "growth", "place": "bulk" },
-    { "card": "mystery", "place": "bulk", "why": "no data: only a place holding everything can take it" },
+    { "card": "mystery", "place": "bulk", "why": "no data: only a location holding everything can take it" },
     { "card": "bolt", "place": "red" },
     { "card": "bolt", "order": ["bulk"], "place": "bulk", "why": "Bulk ordered first takes everything that fits its sections" }
   ],
@@ -124,7 +124,7 @@
     { "place": "bulk", "card": "izzet", "section": "Multicolour" },
     { "place": "red", "card": "bolt", "section": null },
     { "place": { "id": "az", "name": "A–Z box", "kind": "BOX", "createdAt": 1, "sortRule": "NAME", "sections": ["A–F", "G–L", "M–Z"] }, "card": "jace", "section": "G–L", "why": "an old A–Z box with letter sections files by letter" },
-    { "place": { "id": "rg", "name": "RG box", "kind": "BOX", "createdAt": 1, "sectionsBy": { "by": "COLOUR" }, "sortBy": [], "sections": ["red", "Green"] }, "card": "bolt", "section": "red", "why": "spelled as the place spells it" }
+    { "place": { "id": "rg", "name": "RG box", "kind": "BOX", "createdAt": 1, "sectionsBy": { "by": "COLOUR" }, "sortBy": [], "sections": ["red", "Green"] }, "card": "bolt", "section": "red", "why": "spelled as the location spells it" }
   ],
   "hints": [
     { "sortBy": ["NAME"], "card": "counterspell", "others": ["ponder", "cryptic", "brainstorm"], "hint": "between Brainstorm and Cryptic Command" },
@@ -152,7 +152,7 @@
       "line": "Holds green, mono-colour, green, creatures, MV ≤ 3, Foil · by letter · by set, then number" }
   ],
   "overlaps": [
-    { "draft": "blue", "cards": ["counterspell", "izzet", "jace", "bolt", "solring"], "lines": ["Also fits Red box (Red box comes first)", "Also fits Rares binder (this place comes first)"] },
+    { "draft": "blue", "cards": ["counterspell", "izzet", "jace", "bolt", "solring"], "lines": ["Also fits Red box (Red box comes first)", "Also fits Rares binder (this location comes first)"] },
     { "draft": "lands", "cards": ["forest", "counterspell"], "lines": [] },
     { "draft": "lands", "order": ["bulk"], "cards": ["forest"], "lines": ["Also fits Bulk (Bulk comes first)"] }
   ],
@@ -164,7 +164,7 @@
         { "id": "blue", "name": "Blue things", "kind": "BOX", "createdAt": 1, "sortRule": "TYPE" }] },
       "expect": { "placeOrder": ["blue"], "storagePlaces": [
         { "id": "blue", "name": "Blue things", "kind": "BOX", "createdAt": 1, "sortRule": "TYPE", "holds": { "basic": { "type": "", "text": "", "colors": ["U"], "rarities": [] } }, "sectionsBy": { "by": "TYPE" }, "sortBy": ["NAME"] }] } },
-    { "why": "an older app picked another old rule: it counts, with what the place holds kept",
+    { "why": "an older app picked another old rule: it counts, with what the location holds kept",
       "source": { "id": "unsorted", "name": "Unsorted", "createdAt": 0, "type": "OWNED", "entries": [], "storagePlaces": [
         { "id": "blue", "name": "Blue box", "kind": "BOX", "createdAt": 1, "sortRule": "TYPE", "holds": { "basic": { "type": "", "text": "", "colors": ["U"], "rarities": [] } }, "sectionsBy": { "by": "TYPE" }, "sortBy": ["NAME"] }] },
       "theirs": { "id": "unsorted", "name": "Unsorted", "createdAt": 0, "type": "OWNED", "entries": [], "storagePlaces": [
@@ -181,7 +181,7 @@
   ],
   "templates": [
     { "storage": [], "first": "tpl-colour" },
-    { "storage": [["red", "Red box"], ["blue", "Blue box"]], "first": "tpl-storage", "piles": ["Decks need", "Friends want", "Binder gaps", "Red box", "Blue box", "No place fits"],
-      "cards": [{ "place": "blue", "pile": "Blue box", "goesTo": "blue" }, { "place": null, "pile": "No place fits", "goesTo": "" }] }
+    { "storage": [["red", "Red box"], ["blue", "Blue box"]], "first": "tpl-storage", "piles": ["Decks need", "Friends want", "Binder gaps", "Red box", "Blue box", "No location fits"],
+      "cards": [{ "place": "blue", "pile": "Blue box", "goesTo": "blue" }, { "place": null, "pile": "No location fits", "goesTo": "" }] }
   ]
 }

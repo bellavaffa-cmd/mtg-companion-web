@@ -23,7 +23,7 @@ export function CopyHistoryPage() {
           ? <div className="empty-state"><Icon name="history" /><div>No moves yet. Putting it away, moving it, lending it — each shows here.</div></div>
           : <MoveList moves={moves} />}
         <div className="loan-card dim" style={{ marginTop: 18, fontSize: 13, maxWidth: 560 }}>
-          Kept on this device for a year. Also on each place’s page: “Recent moves”.
+          Kept on this device for a year. Also on each location’s page: “Recent moves”.
         </div>
       </div>
     </>

@@ -116,7 +116,7 @@ export function CollectionsPage() {
   const hints: Record<CollectionTab, string> = {
     cards: 'Search your cards, e.g. ramp',
     binders: 'Search binders and goals',
-    storage: 'Search your places and the cards in them',
+    storage: 'Search your locations and the cards in them',
     wishlist: 'Search your wishlist',
   }
 

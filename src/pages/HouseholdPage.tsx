@@ -75,7 +75,7 @@ export function HouseholdPage() {
       <PageHeader title="Sharing storage at home" onBack={back} />
       <div className="content-scroll hh-page">
         <p className="hh-intro rise" style={rise(1)}>
-          Keep cards on the same shelf as someone you live with. Each of you still owns your own cards: they see what you keep in the places you share, and can't change it.
+          Keep cards on the same shelf as someone you live with. Each of you still owns your own cards: they see what you keep in the locations you share, and can't change it.
         </p>
         {id && <div className="notice" style={{ marginTop: 12 }}>You're not sharing that shelf any more.</div>}
         {invites.length > 0 && <SectionHeader title="Asked to share" />}
@@ -194,7 +194,7 @@ function HouseholdView({ household: h, reload }: { household: Household; reload:
                       <button type="button" className="btn line sm" onClick={() => navigate(`/collections/place/${l.place.placeId}`)}>Open</button>
                     )}
                     {l.canJoin && <button type="button" className="btn line sm" onClick={() => void join(l.place.placeId)}>Keep my cards here too</button>}
-                    {l.mine && <button type="button" className="btn line sm" onClick={() => void act(() => unshareHouseholdPlace(h.id, l.place.placeId))}>Stop sharing this place</button>}
+                    {l.mine && <button type="button" className="btn line sm" onClick={() => void act(() => unshareHouseholdPlace(h.id, l.place.placeId))}>Stop sharing this location</button>}
                     {!l.mine && !l.readOnly && <button type="button" className="btn line sm" onClick={() => void act(() => unshareHouseholdPlace(h.id, l.place.placeId))}>Take my cards off</button>}
                   </div>
                 </div>
@@ -202,7 +202,7 @@ function HouseholdView({ household: h, reload }: { household: Household; reload:
             </div>
           ))}
           <button type="button" className="btn line" onClick={() => setSharing(true)} disabled={unshared.length === 0}>
-            <Icon name="add" aria-hidden />{myPlaces.length === 0 ? 'Make a place in Storage first' : 'Share a place'}
+            <Icon name="add" aria-hidden />{myPlaces.length === 0 ? 'Make a location in Storage first' : 'Share a location'}
           </button>
         </div>
 
@@ -250,7 +250,7 @@ function HouseholdView({ household: h, reload }: { household: Household; reload:
       {inviting && (
         <ActionSheet
           title="Invite someone"
-          subtitle={friends.length === 0 ? 'Add them as a friend first: invitations go to friends.' : 'They see what you keep in the places you share, and can’t change it.'}
+          subtitle={friends.length === 0 ? 'Add them as a friend first: invitations go to friends.' : 'They see what you keep in the locations you share, and can’t change it.'}
           actions={friends.map((f) => {
             const p = overview?.people[f.user_id] ?? null
             return { label: p?.display_name ?? 'Someone', icon: 'person_add', detail: p ? `@${p.username}` : undefined, onClick: () => { setInviting(false); void act(() => inviteToHousehold(h.id, f.user_id)) } }
@@ -282,7 +282,7 @@ function HouseholdView({ household: h, reload }: { household: Household; reload:
           }
         >
           <p className="muted" style={{ margin: 0 }}>
-            Your cards stay yours and where they are. The others stop seeing what you keep in the shared places, and you stop seeing theirs.
+            Your cards stay yours and where they are. The others stop seeing what you keep in the shared locations, and you stop seeing theirs.
           </p>
         </Dialog>
       )}

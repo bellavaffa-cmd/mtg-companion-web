@@ -99,7 +99,7 @@ export function wantedWhereLine(cards: PlacedCard[], collections: Collection[]):
     byPlace.set(c.line.placeId, pages)
   }
   return [...byPlace.entries()].map(([id, pages]) => {
-    const name = places.find((p) => p.id === id)?.name ?? 'A place'
+    const name = places.find((p) => p.id === id)?.name ?? 'A location'
     return pages.size > 0 ? `${name} ${[...pages].sort((a, b) => a - b).map((p) => `p${p}`).join(', ')}` : name
   }).join(', ')
 }

@@ -65,7 +65,7 @@ export type LevelBy = 'VALUE' | 'COLOUR' | 'IDENTITY' | 'SET' | 'MANA_VALUE' | '
 export const LEVEL_BYS: LevelBy[] = ['VALUE', 'COLOUR', 'TYPE', 'SET', 'MANA_VALUE', 'RARITY', 'IDENTITY', 'NAME', 'NUMBER']
 export const LEVEL_LABELS: Record<LevelBy, string> = {
   VALUE: 'Value', COLOUR: 'Colour', IDENTITY: 'Colour identity', SET: 'Set', MANA_VALUE: 'Mana value',
-  RARITY: 'Rarity', TYPE: 'Card type', NAME: 'A–Z', NUMBER: 'Collector number', PLACE: 'Place',
+  RARITY: 'Rarity', TYPE: 'Card type', NAME: 'A–Z', NUMBER: 'Collector number', PLACE: 'Location',
 }
 
 /**
@@ -273,7 +273,7 @@ export function levelBuckets(level: SplitLevel, fmt: Fmt): RecipeBucket[] {
     case 'TYPE':
       return TYPE_SECTIONS.map((s) => ({ key: s.toLowerCase(), label: s, band: null }))
     case 'PLACE':
-      return [...l.names!.map((n, i) => ({ key: `p${i}`, label: n, band: null })), { key: 'none', label: 'No place fits', band: null }]
+      return [...l.names!.map((n, i) => ({ key: `p${i}`, label: n, band: null })), { key: 'none', label: 'No location fits', band: null }]
     case 'NAME': {
       const letters = l.letters!
       return letters.map((c, i) => {
@@ -343,7 +343,7 @@ export function levelLine(level: SplitLevel, fmt: Fmt): string {
   const l = splitLevel(level)
   if (l.by === 'COLOUR') return l.lands ? 'W · U · B · R · G · Multi · Colourless · Lands' : 'W · U · B · R · G · Multi · Colourless/lands'
   if (l.by === 'IDENTITY') return 'W · U · B · R · G · Multi · Colourless'
-  if (l.by === PLACE_LEVEL) return 'A pile per place, in your rule order · No place fits'
+  if (l.by === PLACE_LEVEL) return 'A pile per location, in your rule order · No location fits'
   const buckets = levelBuckets(l, fmt)
   if (l.by === 'VALUE' && l.restOn) return `${buckets.slice(0, -1).map((b) => b.label).join(' · ')} apart, rest continue`
   if (l.by === 'SET' && l.sets!.length === 0) return 'One pile per set you name'

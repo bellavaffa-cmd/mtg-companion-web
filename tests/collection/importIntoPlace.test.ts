@@ -30,7 +30,7 @@ test('cards not owned are added here', () => {
   assert.equal(owned(collections, sol), 3)
 })
 
-test('copies with no place are given this one, and others move here', () => {
+test('copies with no location are given this one, and others move here', () => {
   const start = pile([entry(sol, 'Sol Ring', 1), entry(bolt, 'Lightning Bolt', 1, [{ placeId: 'shelf', qty: 1 }])])
   const { collections, counts } = importIntoPlace(start, 'box', [card(sol, 'Sol Ring', 1), card(bolt, 'Lightning Bolt', 2)])
   assert.deepEqual(counts, { placed: 1, moved: 1, added: 1, alreadyHere: 0 })

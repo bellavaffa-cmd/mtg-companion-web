@@ -41,7 +41,7 @@ test('the things worth doing this week', () => {
   assert.equal(report.placed, 106)
   assert.equal(report.percent, 97)
   assert.deepEqual(lines(report.items), [
-    'PUT_AWAY|3 copies have no place|Most are in Unsorted|Put away',
+    'PUT_AWAY|3 copies have no location|Most are in Unsorted|Put away',
     'CHECK|Rares binder not checked in 120 days|$2,000 inside|Check',
     "REMIND|Priya's loan is 3 days late|4 cards · $28|Remind",
     'SPLIT|Red box is 96% full|Room for about 4 more|Split',
@@ -53,7 +53,7 @@ test('the things worth doing this week', () => {
   assert.equal(upkeepHeadline(0), 'Nothing to do this week')
 })
 
-test('a place with nothing of value, or checked lately, is left alone', () => {
+test('a location with nothing of value, or checked lately, is left alone', () => {
   const checked = { ...pile, storagePlaces: [{ ...rares, lastChecked: now - 30 * day }, { ...red, capacity: undefined }, old] }
   const report = upkeep({ collections: [checked], decks: [], now, today: '2026-10-01', price, utc: true })
   assert.deepEqual(report.items.map((i) => i.kind), ['PUT_AWAY'])
@@ -63,7 +63,7 @@ test('a place with nothing of value, or checked lately, is left alone', () => {
   assert.ok(never.items.some((i) => i.title === 'Rares binder never checked'))
 })
 
-test('where the copies with no place came from', () => {
+test('where the copies with no location came from', () => {
   const cols = [{ ...pile, loans: [] }, trades]
   // 2 ring in Unsorted, 4 gob and 1 cheap in Trade binder.
   assert.equal(unplacedHint(cols, [], null, now, true), 'Most are in Trade binder')

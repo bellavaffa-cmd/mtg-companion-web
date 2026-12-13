@@ -111,7 +111,7 @@ test('merging keeps everything newer here and brings back what is only in the ba
   assert.ok(out.collections.some((c) => c.id === 'b2'), 'a binder made since stays')
 })
 
-test('merging keeps where copies are here, and adds the backup places and loans that are missing', () => {
+test('merging keeps where copies are here, and adds the backup locations and loans that are missing', () => {
   const place = (id: string) => ({ id, name: id, kind: 'BOX' as const, createdAt: 1 })
   const then = { decks: [], collections: [binder('unsorted', [entry('a', 1, { places: [{ placeId: 'old', qty: 1 }] })], {
     storagePlaces: [place('old')], loans: [{ id: 'L1', to: 'Sam', lentAt: 1, cards: [] }],
@@ -165,7 +165,7 @@ test('the preview says what the file holds, and the file is named for its day', 
   const b = reread(backupOf(bigCollection(), { photoFiles: { p: 'AA' } }))
   assert.deepEqual(summaryLines(backupSummary(b)), [
     '60 decks · 42 binders',
-    '25,000 copies in 80 places',
+    '25,000 copies in 80 locations',
     '25 loans · 60 sealed · 40 graded · 25 pieces of gear',
     '720 deck history entries · 1 photo',
   ])

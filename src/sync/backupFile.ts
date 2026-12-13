@@ -205,7 +205,7 @@ export function summaryLines(s: BackupSummary): string[] {
   ].filter(Boolean)
   return [
     `${count(s.decks, 'deck', 'decks')} · ${count(s.binders, 'binder', 'binders')}`,
-    s.places > 0 ? `${count(s.copies, 'copy', 'copies')} in ${count(s.places, 'place', 'places')}` : count(s.copies, 'copy', 'copies'),
+    s.places > 0 ? `${count(s.copies, 'copy', 'copies')} in ${count(s.places, 'location', 'locations')}` : count(s.copies, 'copy', 'copies'),
     extras.join(' · '),
     kept.join(' · '),
   ].filter(Boolean)

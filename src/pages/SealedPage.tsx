@@ -86,7 +86,7 @@ export function SealedPage() {
         {list.length > 0 && (
           <section className="sell-list-them">
             <h2>Opening one?</h2>
-            <div className="sealed-why">"Open" takes it off the sealed list and starts a pile to sort, so every card lands in the right place. A precon becomes a deck with its list filled in.</div>
+            <div className="sealed-why">"Open" takes it off the sealed list and starts a pile to sort, so every card lands in the right location. A precon becomes a deck with its list filled in.</div>
             <div className="row">
               <button type="button" className="btn gold" disabled={boxes.length === 0 || busy} onClick={() => choose('box')}>Open a booster box</button>
               <button type="button" className="btn line" disabled={precons.length === 0 || busy} onClick={() => choose('precon')}>{busy ? 'Making the deck…' : 'Open the precon'}</button>
@@ -231,7 +231,7 @@ function SealedDialog({ product, isNew, money, onSave, onDelete, onOpen, onDismi
       </div>
       <div className="field-label" style={{ marginTop: 12 }}>Where</div>
       <select className="input" aria-label="Where" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
-        <option value="">No place yet</option>
+        <option value="">No location yet</option>
         {placeTree(places).map((n) => <option key={n.place.id} value={n.place.id}>{`${' '.repeat(n.depth)}${n.place.name}`}</option>)}
       </select>
       <div className="field-label" style={{ marginTop: 12 }}>Paid, each ({money.currency.code})</div>

@@ -31,7 +31,7 @@ export function lastSyncedLabel(signedIn: boolean, lastSyncedAt: number, now: nu
 /** Opening All cards counts as quick under this: the time shows green. */
 export const QUICK_OPEN_MS = 1000
 
-export const BACKUP_NOTE = 'Everything, including places, loans, history and photos, in one file you keep.'
+export const BACKUP_NOTE = 'Everything, including locations, loans, history and photos, in one file you keep.'
 
 /**
  * This browser's settings worth keeping in a backup (as they're stored, under these keys): appearance,
