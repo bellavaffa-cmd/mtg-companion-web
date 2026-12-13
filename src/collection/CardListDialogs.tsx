@@ -10,6 +10,9 @@ import { buildCardListCsv, buildCardListText, parseCardList } from './cardListTe
 import { resolveCardList, type ImportResult } from './importCards'
 import { importIntoPlace, placeImportCards, placeImportNote, placeImportTotal } from './importIntoPlace'
 import { applyImportedPlaces, locationCounts, locationKey, suggestTargets, type LocationCount, type PlaceTarget } from './importPlaces'
+import { fileByRules, importFilings, placedCopiesOf, type FiledSummary } from './ruleFiling'
+import { ruleCardOf } from './storageRules'
+import { useMoney } from '../money/currency'
 import { placesOf, placeTree } from './storagePlaces'
 import { noteImport } from './upkeepStore'
 
@@ -103,7 +106,7 @@ export function ExportCollectionDialog({ collection, onDismiss, title = 'Export 
   )
 }
 
-type Stage = { kind: 'edit' } | { kind: 'working'; done: number; total: number } | { kind: 'done'; added: number; foils: number; result: ImportResult; note?: string }
+type Stage = { kind: 'edit' } | { kind: 'working'; done: number; total: number } | { kind: 'done'; added: number; foils: number; result: ImportResult; note?: string; filed?: FiledSummary }
 
 /**
  * Adds a list of cards from another app — pasted, or a .txt/.csv file — to a binder. With no
@@ -131,7 +134,13 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
   const places = placesOf(collections)
   const counts = useMemo(() => locationCounts(parsed.lines), [parsed])
   const [picked, setPicked] = useState<Map<string, PlaceTarget>>(new Map())
-  const suggested = useMemo(() => suggestTargets(counts, places), [counts, places])
+  // No location column: every card can still go where the locations' rules say (ruleFiling.ts).
+  const suggested = useMemo(() => {
+    const t = suggestTargets(counts, places)
+    if (counts.length === 0 && places.length > 0) t.set('', { kind: 'rule' })
+    return t
+  }, [counts, places])
+  const money = useMoney()
   const targets = useMemo(() => new Map([...suggested].map(([k, t]) => [k, picked.get(k) ?? t])), [suggested, picked])
 
   const run = async () => {
@@ -159,6 +168,7 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
         })
         return
       }
+      let filed: FiledSummary | undefined
       if (result.cards.length > 0) {
         const targetId = collection?.id ?? (newBinder ? createCollection(name.trim() || 'Imported', 'OWNED').id : UNSORTED_COLLECTION_ID)
         importIntoCollection(targetId, result.cards)
@@ -166,6 +176,11 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
         if (placements.length > 0) {
           const now = Date.now()
           changeStorage((c) => applyImportedPlaces(c, targetId, placements, targets, parsed.locationColumn, now, () => crypto.randomUUID()))
+        }
+        // The rows left to the rules: each card to the location whose rules fit it (ruleFiling.ts).
+        const filings = importFilings(targetId, result.cards, targets, (c, foil) => ruleCardOf(c.card, foil))
+        if (filings.length > 0) {
+          changeStorage((c) => { const r = fileByRules(c, filings, (n) => money.toUsd(n)); filed = r.summary; return r.collections })
         }
         noteImport(result.cards.reduce((n, c) => n + c.quantity + c.foilQuantity, 0), targetId)
         countAction('cards_imported')
@@ -176,6 +191,7 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
         added: result.cards.reduce((n, c) => n + c.quantity + c.foilQuantity, 0),
         foils: result.cards.reduce((n, c) => n + c.foilQuantity, 0),
         result,
+        filed,
       })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.')
@@ -189,6 +205,7 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
         {stage.note ? <p style={{ marginTop: 0 }}>{stage.note}</p> : <p style={{ marginTop: 0 }}>
           Added <b>{stage.added}</b> {stage.added === 1 ? 'card' : 'cards'}{stage.foils > 0 ? ` (${stage.foils} foil)` : ''} to {collection?.name ?? (newBinder ? name.trim() || 'Imported' : 'your collection (No binder)')}.
         </p>}
+        {stage.filed && <FiledLines filed={stage.filed} places={places} />}
         {stage.result.missing.length > 0 && (
           <>
             <p className="muted">Couldn't find {stage.result.missing.length === 1 ? 'this one' : `these ${stage.result.missing.length}`}:</p>
@@ -264,6 +281,25 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
       {counts.length > 0 && !intoPlace && (
         <ImportPlaces counts={counts} targets={targets} disabled={working} onPick={(key, t) => setPicked((m) => new Map(m).set(key, t))} />
       )}
+      {counts.length === 0 && !intoPlace && places.length > 0 && parsed.lines.length > 0 && (
+        <div className="import-places">
+          <label className="row" style={{ justifyContent: 'space-between', gap: 12 }}>
+            <b>Sort into my locations</b>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={targets.get('')?.kind === 'rule'}
+              disabled={working}
+              onChange={(e) => setPicked((m) => new Map(m).set('', e.target.checked ? { kind: 'rule' } : { kind: 'none' }))}
+            />
+          </label>
+          <p className="muted">
+            {targets.get('')?.kind === 'rule'
+              ? 'Each card goes to the location whose rules fit it, with its section, as if you’d put it away. Cards no location fits wait in No location yet.'
+              : 'The cards come in with no location yet.'}
+          </p>
+        </div>
+      )}
       {error && <div className="notice warn" style={{ marginTop: 10 }}>{error}</div>}
     </Dialog>
   )
@@ -278,11 +314,11 @@ function ImportPlaces({ counts, targets, disabled, onPick }: {
 }) {
   const { collections } = useSync()
   const tree = placeTree(placesOf(collections))
-  const valueOf = (t: PlaceTarget | undefined) => (t?.kind === 'place' ? `place:${t.placeId}` : t?.kind === 'new' ? 'new' : 'none')
+  const valueOf = (t: PlaceTarget | undefined) => (t?.kind === 'place' ? `place:${t.placeId}` : t?.kind === 'new' ? 'new' : t?.kind === 'rule' ? 'rule' : 'none')
   return (
     <div className="import-places">
       <b>Import with locations</b>
-      <p className="muted">We found a column that looks like where cards are kept. Match each value to a location.</p>
+      <p className="muted">We found a column that looks like where cards are kept. Match each value to a location, or let your locations’ rules sort it.</p>
       {counts.map((c) => {
         const key = locationKey(c.value)
         return (
@@ -296,9 +332,10 @@ function ImportPlaces({ counts, targets, disabled, onPick }: {
               disabled={disabled}
               onChange={(e) => {
                 const v = e.target.value
-                onPick(key, v === 'new' ? { kind: 'new' } : v === 'none' ? { kind: 'none' } : { kind: 'place', placeId: v.slice('place:'.length) })
+                onPick(key, v === 'new' ? { kind: 'new' } : v === 'none' ? { kind: 'none' } : v === 'rule' ? { kind: 'rule' } : { kind: 'place', placeId: v.slice('place:'.length) })
               }}
             >
+              <option value="rule">Sort by my rules</option>
               <option value="none">No location yet</option>
               {c.value && <option value="new">Make a new location</option>}
               {tree.map((n) => <option key={n.place.id} value={`place:${n.place.id}`}>{`→ ${' '.repeat(n.depth * 2)}${n.place.name}`}</option>)}
@@ -308,5 +345,29 @@ function ImportPlaces({ counts, targets, disabled, onPick }: {
       })}
       <p className="dim">Works with Manabind exports and other apps' CSV files that have a binder, box or location column. Exports now include locations too.</p>
     </div>
+  )
+}
+
+/** What sorting by the locations' rules did: how many went where, how many fit nowhere, and which went over their size. */
+export function FiledLines({ filed, places }: { filed: FiledSummary; places: StoragePlace[] }) {
+  const name = (id: string) => places.find((p) => p.id === id)?.name ?? 'a location'
+  const total = placedCopiesOf(filed)
+  return (
+    <>
+      {total > 0 && (
+        <p style={{ marginTop: 0 }}>
+          Sorted {total.toLocaleString('en-GB')} {total === 1 ? 'copy' : 'copies'} by your rules:{' '}
+          {[...filed.placed.entries()].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${name(id)} ${n.toLocaleString('en-GB')}`).join(', ')}.
+        </p>
+      )}
+      {filed.unfit > 0 && (
+        <p className="muted">
+          {filed.unfit.toLocaleString('en-GB')} {filed.unfit === 1 ? 'copy fits' : 'copies fit'} no location’s rules, so {filed.unfit === 1 ? 'it’s' : 'they’re'} in No location yet.
+        </p>
+      )}
+      {filed.overSize.length > 0 && (
+        <p className="notice warn">Over its size now: {filed.overSize.map(name).join(', ')}. Split it or give it a bigger size.</p>
+      )}
+    </>
   )
 }

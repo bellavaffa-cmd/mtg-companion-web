@@ -5,7 +5,7 @@
 // (ui/collection/StorageTab.kt).
 
 import { countAction } from '../usage/usage'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSync } from '../sync/SyncContext'
 import { Icon } from '../components/Icon'
@@ -33,6 +33,11 @@ import { holdsMap, overlapLine, overlaps, placeOrderOf, placeRules, ruleSections
 import type { SplitLevel } from './sortRecipes'
 import { HoldsDialog, RuleOrderDialog, RulesFields } from './StorageRulesUi'
 import { ruleCardsOf } from './storageRulesView'
+import { fileByRules, placedCopiesOf, unplacedFilings } from './ruleFiling'
+import { FiledLines } from './CardListDialogs'
+import { getCardsByIds } from '../api/scryfall'
+import { ruleCardOf } from './storageRules'
+import type { ScryfallCard } from '../types/scryfall'
 import './storage.css'
 
 export const PLACE_ICONS: Record<PlaceKind, string> = { BOX: 'inventory_2', BINDER: 'menu_book', DECK_BOX: 'style', SHELF: 'shelves', OTHER: 'category' }
@@ -58,6 +63,7 @@ export function StorageTab({ query = '', onSearchEverywhere, filter = NO_CARDS_F
   const [choosing, setChoosing] = useState(false)
   const [more, setMore] = useState(false)
   const [ruleOrder, setRuleOrder] = useState(false)
+  const [sortingByRules, setSortingByRules] = useState(false)
   const share = summary.total > 0 ? summary.placed / summary.total : 0
   const putAway = () => (places.length === 0 ? navigate('/collections/setup') : setChoosing(true))
   const upkeep = useUpkeep()
@@ -195,10 +201,18 @@ export function StorageTab({ query = '', onSearchEverywhere, filter = NO_CARDS_F
                   {count(summary.unplaced)} without a location · Put them away
                 </button>
               )}
+              {/* Without scanning: each goes where the locations' rules say (ruleFiling.ts), after a preview. */}
+              {summary.unplaced > 0 && places.length > 0 && (
+                <button type="button" className="link storage-progress-link" onClick={() => setSortingByRules(true)}>
+                  Sort them by my rules
+                </button>
+              )}
             </div>
           </>
         )}
       </div>
+
+      {sortingByRules && <SortByRulesDialog onDismiss={() => setSortingByRules(false)} />}
 
       {more && (
         <ActionSheet
@@ -415,6 +429,61 @@ export function PlaceDialog({ place, parentId, onDismiss, onSaved }: {
           <div className="dim" style={{ marginTop: 6 }}>In order, with commas between. Cards put away go in the section the rule gives them; rename them as you like.</div>
         </>
       )}
+    </Dialog>
+  )
+}
+
+/**
+ * "Sort them by my rules": every copy with no location yet goes to the location whose rules fit it,
+ * with its section, as Put away would send it — shown first (how many to each, how many fit nowhere,
+ * which go over their size), done on Sort. The cards' data comes from Scryfall, so it needs the internet.
+ */
+function SortByRulesDialog({ onDismiss }: { onDismiss: () => void }) {
+  const { collections, decks, changeStorage } = useSync()
+  const money = useMoney()
+  const places = placesOf(collections)
+  const [cards, setCards] = useState<Map<string, ScryfallCard> | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    const ids = unplacedFilings(collections, decks, (e) => ({ facts: { name: e.name } })).map((f) => f.scryfallId)
+    getCardsByIds(ids)
+      .then((list) => { if (!cancelled) setCards(new Map(list.map((c) => [c.id, c]))) })
+      .catch(() => { if (!cancelled) setCards(new Map()) })
+    return () => { cancelled = true }
+    // Looked up once, when the dialog opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const filingsOf = (cols: typeof collections, data: Map<string, ScryfallCard>) =>
+    unplacedFilings(cols, decks, (e) => { const c = data.get(e.scryfallId); return c ? ruleCardOf(c, false, undefined, e.userTags ?? []) : null })
+  const preview = useMemo(() => (cards ? fileByRules(collections, filingsOf(collections, cards), (n) => money.toUsd(n)).summary : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cards, collections, decks])
+  const total = preview ? placedCopiesOf(preview) : 0
+  const sort = () => {
+    if (!cards) return
+    changeStorage((cols) => fileByRules(cols, filingsOf(cols, cards), (n) => money.toUsd(n)).collections)
+    onDismiss()
+  }
+  return (
+    <Dialog
+      title="Sort by my rules"
+      onDismiss={onDismiss}
+      actions={
+        <>
+          <button type="button" className="btn line" onClick={onDismiss}>Cancel</button>
+          <button type="button" className="btn gold" disabled={total === 0} onClick={sort}>{total > 0 ? `Sort ${count(total)}` : 'Sort'}</button>
+        </>
+      }
+    >
+      {!preview ? <p className="muted" style={{ marginTop: 0 }}>Looking at your cards…</p>
+        : total === 0 && cards?.size === 0 ? <p className="notice warn" style={{ marginTop: 0 }}>Couldn’t look your cards up. Check you’re online and try again.</p>
+        : total === 0 ? <p className="muted" style={{ marginTop: 0 }}>None of your cards with no location fit a location’s rules. Give a location a rule under Change location.</p>
+        : (
+          <>
+            <p className="muted" style={{ marginTop: 0 }}>Each card goes to the location whose rules fit it, with its section, as if you’d put it away. Nothing that has a location moves.</p>
+            <FiledLines filed={preview} places={places} />
+          </>
+        )}
     </Dialog>
   )
 }

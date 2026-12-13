@@ -55,17 +55,22 @@ export function locationCounts(lines: ListLine[]): LocationCount[] {
 }
 
 /** Where a location value's copies go: one of the user's places, a new place by that name, or no place yet. */
-export type PlaceTarget = { kind: 'place'; placeId: string } | { kind: 'new' } | { kind: 'none' }
+export type PlaceTarget =
+  | { kind: 'place'; placeId: string } | { kind: 'new' } | { kind: 'none' }
+  /** Each card to the location whose rules fit it, as Put away's "the location whose rules fit" (ruleFiling.ts). */
+  | { kind: 'rule' }
 
 /**
  * What each value starts matched to, by locationKey: the place with that name (or path, "Shelf ›
- * Red box") — so this app's own export comes back where it was — else a new place; blank, no place.
+ * Red box") — so this app's own export comes back where it was — else a new place; blank, by the
+ * locations' rules when there are any, else no place.
  */
 export function suggestTargets(counts: LocationCount[], places: StoragePlace[]): Map<string, PlaceTarget> {
   const out = new Map<string, PlaceTarget>()
   for (const c of counts) {
     const key = locationKey(c.value)
-    if (!key) { out.set(key, { kind: 'none' }); continue }
+    // Rows that say nowhere go where the rules say, once there are locations to go to.
+    if (!key) { out.set(key, places.length > 0 ? { kind: 'rule' } : { kind: 'none' }); continue }
     const match = places.find((p) => locationKey(p.name) === key) ?? places.find((p) => locationKey(placePath(places, p.id)) === key)
     out.set(key, match ? { kind: 'place', placeId: match.id } : { kind: 'new' })
   }

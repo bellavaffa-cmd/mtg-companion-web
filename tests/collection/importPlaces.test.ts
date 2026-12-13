@@ -55,7 +55,8 @@ test('values start matched to the location of that name', () => {
   assert.deepEqual(t.get('red box'), { kind: 'place', placeId: 'red' })
   assert.deepEqual(t.get('shelf › red box'), { kind: 'place', placeId: 'red' })
   assert.deepEqual(t.get('box b'), { kind: 'new' })
-  assert.deepEqual(t.get(''), { kind: 'none' })
+  // Blank rows go where the locations' rules say, once there are locations (ruleFiling.ts).
+  assert.deepEqual(t.get(''), { kind: 'rule' })
   assert.equal(newPlaceCount(counts, t), 1)
   assert.equal(importedPlaceKind('Trade binder', null), 'BINDER')
   assert.equal(importedPlaceKind('Box B', null), 'BOX')
