@@ -42,7 +42,7 @@ export function withTableGame(games: TableGame[], game: TableGame): TableGame[] 
 export const meResultId = (gameId: string) => `table-${gameId}`
 
 /** A finished [game] as the table keeps it; [now] is when it ended. */
-export function tableGameOf(game: Game, settings: LifeSettings, winnerSeat: number | null, now = Date.now()): TableGame {
+export function tableGameOf(game: Game, settings: LifeSettings, winnerSeat: number | null, now = Date.now(), ownerId: string | null = null): TableGame {
   const lastAt = game.history[0]?.at ?? now
   return {
     id: game.gameId ?? String(game.startedAt ?? now),
@@ -56,7 +56,7 @@ export function tableGameOf(game: Game, settings: LifeSettings, winnerSeat: numb
       name: displayName(p),
       commander: p.commander ?? null,
       out: lossReason(p, settings.autoKill),
-      me: p.id === settings.meSeat && !p.linked,
+      me: p.id === settings.meSeat && (!p.linked || (!!ownerId && p.linked.userId === ownerId)),
       mulligans: p.mulligans ?? null,
       colorIndex: p.colorIndex,
     })),

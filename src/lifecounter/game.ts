@@ -610,7 +610,7 @@ export type GameAction = { by?: number } & (
   /** One of seat [id]'s deck tokens up or down. */
   | { type: 'token'; id: number; tokenId: string; delta: number }
   /** The table owner's deck on their seat [seat] — and off any other seat nobody joined from a phone. */
-  | { type: 'meDeck'; seat: number | null; info: SeatDeckInfo | null }
+  | { type: 'meDeck'; seat: number | null; info: SeatDeckInfo | null; ownerId?: string | null }
   /** Pauses or restarts the game clock. */
   | { type: 'clock'; paused: boolean }
   /** Seat [id] ventures to [to]: a room below theirs, or a dungeon to start ([undercity]: venturing into Undercity). */
@@ -970,8 +970,9 @@ function applyAction(game: Game, action: GameAction): Game {
       return { ...game, players: game.players.map((p) => (p.id === action.id ? withDeckInfo(p, action.info) : p)) }
     case 'meDeck': {
       const players = game.players.map((p) => {
-        // A seat someone joined gets its deck from their remote instead.
-        if (p.linked) return p
+        // A seat someone joined gets its deck from their remote instead; the owner sitting with
+        // their own profile still gets theirs from this device.
+        if (p.linked && (!action.ownerId || p.linked.userId !== action.ownerId)) return p
         const info = p.id === action.seat ? action.info : null
         return JSON.stringify(info ?? null) === JSON.stringify(p.deckInfo ?? null) ? p : withDeckInfo(p, info)
       })

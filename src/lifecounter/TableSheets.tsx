@@ -58,23 +58,32 @@ export function CommanderSheet({ playerName, current, onPick, onClose, Sheet }: 
 }
 
 /**
- * "This is me": marks a seat as the table owner's, for playing without a phone of their own, and
- * picks the deck their games there are saved to.
+ * "This is me": marks a seat as the table owner's, for playing on their own device as the table,
+ * and picks the deck their games there are saved to (or none). Signed in, the owner's profile takes
+ * the seat as well.
  */
-export function MeSheet({ decks, currentDeckId, isMe, onPick, onNotMe, onClose, Sheet }: {
+export function MeSheet({ decks, currentDeckId, isMe, signedIn, onPick, onNotMe, onClose, Sheet }: {
   decks: Deck[]
   currentDeckId: string | null | undefined
   isMe: boolean
-  onPick: (deckId: string) => void
+  signedIn: boolean
+  onPick: (deckId: string | null) => void
   onNotMe: () => void
   onClose: () => void
   Sheet: (p: SheetProps) => ReactNode
 }) {
   return (
     <Sheet title="Your seat · deck" subtitle="Each game at this seat is saved to the deck you pick" onClose={onClose}>
-      <p className="lc-hint">If you join the seat from your phone, the phone saves the game instead, so it's never saved twice.</p>
+      <p className="lc-hint">{signedIn ? 'You sit here with your profile too.' : 'Sign in to sit here with your profile too.'}</p>
       {isMe && <button type="button" className="lc-wide-btn" onClick={onNotMe}>Not me</button>}
       <div className="lc-pick-list">
+        {signedIn && (
+          <button type="button" className={`lc-pick${isMe && !currentDeckId ? ' on' : ''}`} aria-pressed={isMe && !currentDeckId} onClick={() => onPick(null)}>
+            <span className="lc-pick-art" />
+            <span className="lc-pick-text"><b>Sit here · no deck</b><span /></span>
+          </button>
+        )}
+        {decks.length === 0 && <p className="lc-hint">You have no decks yet.</p>}
         {decks.map((deck) => {
           const art = deck.commander?.imageUrl?.replace('/normal/', '/art_crop/') ?? null
           return (

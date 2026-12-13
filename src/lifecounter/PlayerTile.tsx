@@ -533,9 +533,18 @@ function PlayerPanel({
       </div>
       <div className="lc-panel-scroll">
         {player.linked ? (
-          <button type="button" className="lc-wide-btn lc-link-btn" onClick={onUnlink}>
-            <span className="material-symbols-rounded" aria-hidden>link_off</span>Free this seat
-          </button>
+          <>
+            <button type="button" className="lc-wide-btn lc-link-btn" onClick={onUnlink}>
+              <span className="material-symbols-rounded" aria-hidden>link_off</span>Free this seat
+            </button>
+            {/* The table owner sitting here with their own profile: which deck their games go to. */}
+            {onPickMe && meDeck != null && (
+              <button type="button" className="lc-wide-btn lc-me" onClick={onPickMe}>
+                <span className="material-symbols-rounded" aria-hidden>person</span>
+                {meDeck === '' ? 'Me · no deck' : `Me · saving to ${meDeck}`}
+              </button>
+            )}
+          </>
         ) : (
           <>
             <button type="button" className="lc-wide-btn lc-link-btn" onClick={() => { commit(); onLinkSeat() }}>

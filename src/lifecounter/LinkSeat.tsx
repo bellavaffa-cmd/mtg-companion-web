@@ -94,7 +94,34 @@ export function useSeatLinks(game: Game, dispatch: (a: GameAction) => void) {
     if (m) void api.clearMatchSeat(m.id, seat).catch(() => {})
   }, [dispatch])
 
-  return { showing, showCode, close: () => setShowing(null), unlink, error, starting, signedIn: !!account }
+  /**
+   * "This is me": the owner sits at [seat] with their own profile, as if they'd scanned its code —
+   * there's nothing to scan, the code is on their own screen. Offline, the seat is still theirs here.
+   */
+  const sitHere = useCallback(async (seat: number) => {
+    if (!account) return
+    const here = gameRef.current.players.find((p) => p.id === seat)
+    if (!here || here.linked) return
+    try {
+      let m = gameRef.current.match
+      if (!m) {
+        const started = await api.startMatch(gameRef.current.players.length)
+        m = { id: started.id, code: started.code }
+        dispatch({ type: 'match', match: m })
+      }
+      const joined = await api.joinMatch(m.code, seat)
+      if (gameRef.current.match && gameRef.current.match.id !== m.id) return
+      // The server keeps a player in one seat; so does the table.
+      for (const p of gameRef.current.players) {
+        if (p.id !== seat && p.linked?.userId === account.userId) dispatch({ type: 'link', id: p.id, player: null })
+      }
+      dispatch({ type: 'link', id: seat, player: toLinked(joined.host) })
+    } catch {
+      // Offline or no profile yet: the seat stays the owner's on this device, saving to their deck.
+    }
+  }, [account, dispatch])
+
+  return { showing, showCode, close: () => setShowing(null), unlink, sitHere, error, starting, signedIn: !!account, userId: account?.userId ?? null }
 }
 
 /** The sheet with one seat's QR code. */

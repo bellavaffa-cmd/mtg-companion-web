@@ -112,17 +112,22 @@ export function LifeCounterPage() {
   // their remote instead ("deckInfo").
   const meDeck = decks.find((d) => d.id === settings.meDeckId) ?? null
   const meDeckKey = meDeck ? `${meDeck.id}:${meDeck.cards.length}` : null
-  const meSeatLinked = !!game.players.find((p) => p.id === settings.meSeat)?.linked
+  // Someone else's profile in the owner's seat: their phone saves the game, not this device.
+  const otherInSeat = (seat: number | null | undefined) => {
+    const linked = game.players.find((p) => p.id === seat)?.linked
+    return !!linked && linked.userId !== links.userId
+  }
+  const meSeatLinked = otherInSeat(settings.meSeat)
   const meDeckRef = useRef(meDeck)
   meDeckRef.current = meDeck
   useEffect(() => {
     const seat = settings.meSeat ?? null
     const deck = meDeckRef.current
-    if (!deck || seat === null) { dispatch({ type: 'meDeck', seat, info: null }); return }
+    if (!deck || seat === null) { dispatch({ type: 'meDeck', seat, info: null, ownerId: links.userId }); return }
     let cancelled = false
-    void loadSeatDeckInfo(deck).then((info) => { if (!cancelled) dispatch({ type: 'meDeck', seat, info }) })
+    void loadSeatDeckInfo(deck).then((info) => { if (!cancelled) dispatch({ type: 'meDeck', seat, info, ownerId: links.userId }) })
     return () => { cancelled = true }
-  }, [settings.meSeat, meDeckKey, meSeatLinked, game.gameId, dispatch])
+  }, [settings.meSeat, meDeckKey, meSeatLinked, game.gameId, dispatch, links.userId])
 
   /**
    * Losing on your own turn used to leave the turn there: a player who is out has no End turn
@@ -153,20 +158,21 @@ export function LifeCounterPage() {
     const outcome = `${game.gameId}:${over.winnerId}:${game.players.map((p) => `${p.id}=${lossReason(p, settings.autoKill)}`).join(',')}`
     if (outcome === recorded.current) return
     recorded.current = outcome
-    const record = tableGameOf(game, settings, over.winnerId)
+    const record = tableGameOf(game, settings, over.winnerId, Date.now(), links.userId)
     // A finished game still on the table after a reload is noted already.
     const kept = tableGames.find((g) => g.id === record.id)
     if (kept && kept.winnerSeat === record.winnerSeat && kept.players.every((p, i) => p.out === record.players[i]?.out)) return
     recordTableGame(record)
     countAction('game_recorded')
     const deck = decks.find((d) => d.id === settings.meDeckId)
-    const seatLinked = !!game.players.find((p) => p.id === settings.meSeat)?.linked
+    const inSeat = game.players.find((p) => p.id === settings.meSeat)?.linked
+    const seatLinked = !!inSeat && inSeat.userId !== links.userId
     const result = deck ? meResultOf(record, settings.meSeat, seatLinked) : null
     if (deck && result) {
       removeGameResult(deck.id, result.id)
       addGameResult(deck.id, result)
     }
-  }, [game, settings, decks, tableGames, addGameResult, removeGameResult])
+  }, [game, settings, decks, tableGames, addGameResult, removeGameResult, links.userId])
 
   useEffect(() => {
     document.title = 'Life counter · Manabind'
@@ -263,10 +269,14 @@ export function LifeCounterPage() {
           dispatch={dispatch}
           onPanelOpenChange={(open) => setPanelsOpen((n) => Math.max(0, n + (open ? 1 : -1)))}
           onLinkSeat={() => void links.showCode(player.id)}
-          onUnlink={() => links.unlink(player.id)}
+          onUnlink={() => {
+            // The owner leaving their own seat: it isn't theirs any more.
+            if (player.id === settings.meSeat && player.linked?.userId === links.userId) lc.updateSettings({ meSeat: null, meDeckId: null })
+            links.unlink(player.id)
+          }}
           onPickCommander={() => setCommanderFor(player.id)}
-          onPickMe={decks.length ? () => setMeFor(player.id) : undefined}
-          meDeck={settings.meSeat === player.id ? decks.find((d) => d.id === settings.meDeckId)?.name ?? '' : null}
+          onPickMe={decks.length || links.signedIn ? () => setMeFor(player.id) : undefined}
+          meDeck={settings.meSeat === player.id && !otherInSeat(player.id) ? decks.find((d) => d.id === settings.meDeckId)?.name ?? '' : null}
         />
       </div>
     )
@@ -366,8 +376,14 @@ export function LifeCounterPage() {
           decks={activeDecks(decks)}
           currentDeckId={settings.meDeckId}
           isMe={settings.meSeat === meFor}
-          onPick={(deckId) => { lc.updateSettings({ meSeat: meFor, meDeckId: deckId }); setMeFor(null) }}
-          onNotMe={() => { lc.updateSettings({ meSeat: null, meDeckId: null }); setMeFor(null) }}
+          signedIn={links.signedIn}
+          onPick={(deckId) => { lc.updateSettings({ meSeat: meFor, meDeckId: deckId }); void links.sitHere(meFor); setMeFor(null) }}
+          onNotMe={() => {
+            const seat = settings.meSeat
+            lc.updateSettings({ meSeat: null, meDeckId: null })
+            if (seat != null && links.userId && game.players.find((p) => p.id === seat)?.linked?.userId === links.userId) links.unlink(seat)
+            setMeFor(null)
+          }}
           onClose={() => setMeFor(null)}
           Sheet={Sheet}
         />
