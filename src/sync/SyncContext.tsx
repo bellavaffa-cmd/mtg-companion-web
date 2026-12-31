@@ -44,6 +44,7 @@ import { splitPlaces } from '../collection/storagePlaces'
 import { changeBetween, isNoChange, undoChange } from './undo'
 import { withCopiesOf, withCopyDetails, withOptional } from '../collection/copyDetails'
 import { withTarget } from '../collection/wishlistTargets'
+import { withNoSections } from '../collection/storageRules'
 import { PendingReset, RESET_UNDO_MS, resetLibrary, type ResetScope } from '../settings/resetCollection'
 import { clearCopyPhotos } from '../collection/copyPhotoStore'
 import { replaceMoves } from '../collection/copyHistoryStore'
@@ -100,7 +101,8 @@ const OLD_DRIVE_SYNC_KEY = 'mtgweb_sync_state'
 function normalizeLibrary(lib: { decks?: Deck[]; collections?: Collection[] }): Library {
   return {
     decks: (lib.decks ?? []).map(normalizeDeck),
-    collections: lib.collections ?? [],
+    // Locations have no sections, whatever's stored (storageRules.ts).
+    collections: withNoSections(lib.collections ?? []),
   }
 }
 
@@ -413,7 +415,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [])
 
   /** Every change to the library goes through here. */
-  const commitLibrary = useCallback((next: Library) => {
+  const commitLibrary = useCallback((changed: Library) => {
+    // What another device or an older app sends may still have sections: they go here (storageRules.ts).
+    const collections = withNoSections(changed.collections)
+    const next = collections === changed.collections ? changed : { ...changed, collections }
     libraryRef.current = next
     persistLibrary(next)
     setLibrary(next)

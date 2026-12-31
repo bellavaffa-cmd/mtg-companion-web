@@ -1,6 +1,6 @@
 // The Collection page's Cards tab: every card owned, in binders and decks, with the collection's
-// totals, the header's search by name or tag, quick filters (Lent out, For sale, No place yet, Graded),
-// Group by (set, binder, place), each row saying where its copies are, a list or a grid, and — press
+// totals folded into the line over the list, the header's search by name or tag, and in its Filters
+// Group by (set, binder, place) and Show only (Lent out, For sale, No place yet, Graded, Spares), each row saying where its copies are, a list or a grid, and — press
 // and hold to pick — gathering cards into a binder, adding them to a deck, exporting or removing them. Mirrors the Android app's
 // CollectionsScreen (AllCardsTab).
 
@@ -26,12 +26,11 @@ import { useLongPress } from '../components/useLongPress'
 import { ArtImage, PillChip, rise, toArtCrop, useLayoutSize } from '../components/kit'
 import { getCardsByIds } from '../api/scryfall'
 import { buyCardUrl } from '../api/buy'
-import { isUnsorted, type Collection } from '../types/models'
-import { binderGroupIndex, NO_BINDER_TITLE, noBinderLine, unsortedView, viewTotal } from './binderViews'
+import type { Collection } from '../types/models'
+import { binderGroupIndex, NO_BINDER_TITLE } from './binderViews'
 import { isWishlist } from './wishlist'
 import { allCardsOf, allCardTags, searchAllCards, copiesInBinders, gatherCounts, csvExportEntries, dashboardOf, exportEntries, type AllCard, type CollectionDashboard } from './allCards'
 import { spares } from './spares'
-import { spreadThin } from './spreadThin'
 import { TradeOfferSheet } from '../social/TradeOffer'
 import { ExportCollectionDialog } from './CardListDialogs'
 import { useMoney } from '../money/currency'
@@ -40,7 +39,7 @@ import { cardFactsOf, filterActive, filterCount, filterMatches, filterMatchesTag
 import { ActiveFilterChips, CollectionFilterPanel } from './CollectionFilterPanel'
 import {
   advancedActive, advancedCount, advancedFactsOf, advancedMatches, copyFactsOf, filterChips, NO_ADVANCED_FILTER, removeChip,
-  type AdvancedFacts, type AdvancedFilter,
+  type AdvancedFacts, type AdvancedFilter, type FilterChip,
 } from './advancedFilter'
 import { AdvancedFilterPage } from './AdvancedFilterPage'
 import { placeTree, placesOf } from './storagePlaces'
@@ -50,7 +49,7 @@ import { useProgressiveList } from '../components/useProgressiveList'
 import type { ReactNode } from 'react'
 import type { ScryfallCard } from '../types/scryfall'
 import {
-  chipDescription, chipText, GROUP_BY_LABELS, placeLink, GROUP_BYS, groupLayout, locationIndex, NO_PLACE_TITLE, passesQuick, placeKeys, QUICK_FILTERS,
+  cardsSummary, chipDescription, chipText, GROUP_BY_LABELS, showCardsLabel, placeLink, GROUP_BYS, groupLayout, locationIndex, NO_PLACE_TITLE, passesQuick, placeKeys, QUICK_FILTERS,
   QUICK_LABELS, QUICK_MANAGE, quickCount, quickSets, setGroupDetail, setKeys, type CardGroupBy, type GroupKey, type LayoutGroup, type LocationChip, type QuickFilter,
 } from './collectionLayout'
 import { LocationChips, PutAwayCard, type ChipActions } from './LocationChips'
@@ -70,14 +69,19 @@ export interface CardsTabProps {
   /** The header's filter button: the panel open, and how many filters are on (for its badge). */
   filterOpen: boolean
   onFiltersOn: (n: number) => void
+  onCloseFilter: () => void
+  /** The Needs attention chip, beside the count. */
+  attention: ReactNode
   group: CardGroupBy
   onGroup: (g: CardGroupBy) => void
   quick: QuickFilter | null
   onQuick: (q: QuickFilter | null) => void
+  /** Grouping and the quick filter both off, in one go. */
+  onClearList: () => void
   onSearchEverywhere: () => void
 }
 
-export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOpen, onFiltersOn, group, onGroup, quick, onQuick, onSearchEverywhere }: CardsTabProps) {
+export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOpen, onFiltersOn, onCloseFilter, attention, group, onGroup, quick, onQuick, onClearList, onSearchEverywhere }: CardsTabProps) {
   const { collections, decks, gatherIntoBinder, removeFromCollection, addCardsToDeck, changePrintingEverywhere, setCardTags, recordUndo } = useSync()
   const showUndo = useUndoBar()
   const confirmAdd = useAddCheck()
@@ -120,8 +124,12 @@ export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOp
   const [advFilter, setAdvFilter] = useState<AdvancedFilter>(NO_ADVANCED_FILTER)
   const [advOpen, setAdvOpen] = useState(false)
   const filtering = filterActive(cardFilter) || advancedActive(advFilter)
-  const filtersOn = filterCount(cardFilter) + advancedCount(advFilter)
+  // Spares: binder cards no deck of yours plays — the obvious things to trade away.
+  const [sparesOnly, setSparesOnly] = useState(false)
+  const filtersOn = filterCount(cardFilter) + advancedCount(advFilter) + (quick ? 1 : 0) + (sparesOnly ? 1 : 0)
   useEffect(() => { onFiltersOn(filtersOn) }, [filtersOn, onFiltersOn])
+  // The totals, folded into the line over the cards.
+  const [totalsOpen, setTotalsOpen] = useState(false)
   // Where every printing's copies are (collectionLayout.ts), worked out once, not per row.
   const chipIndex = useMemo(() => locationIndex(collections, decks), [collections, decks])
   const quickIds = useMemo(() => quickSets(collections, chipIndex), [collections, chipIndex])
@@ -150,12 +158,8 @@ export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOp
   // Opens as Settings → Card Display says; the toggle changes that default.
   const [view] = useCardViewMode('allCards')
   const [zoomId, setZoomId] = useState<string | null>(null)
-  // Spares: binder cards no deck of yours plays — the obvious things to trade away.
-  const [sparesOnly, setSparesOnly] = useState(false)
   const spareCards = useMemo(() => spares(collections, decks), [collections, decks])
   const spareIds = useMemo(() => new Set(spareCards.map((s) => s.entry.scryfallId)), [spareCards])
-  // Spread thin: cards your decks use more copies of than you own — its own page.
-  const thinCount = useMemo(() => spreadThin(collections, decks).length, [collections, decks])
   const [offering, setOffering] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   useEffect(() => {
@@ -278,10 +282,17 @@ export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOp
       : { message: doneMessage('add', added === ids.length ? label : `${added} ${added === 1 ? 'card' : 'cards'}`, deckPlace(target.name, target.considering)), undo })
   }
 
-  const unsorted = collections.find(isUnsorted)
-  // No binder: the pile's own cards and the deck copies in no binder (collection/binderViews.ts).
-  const noBinder = unsortedView(collections, decks)
   const zoomCard = cards.find((c) => c.scryfallId === zoomId) ?? null
+
+  // Nothing narrowed down: the line over the cards opens the totals.
+  const plain = !q && !filtering && !quick && !sparesOnly
+  // Grouping and Show only, as chips to take off once the panel is shut.
+  const chip = (key: string, label: string): FilterChip => ({ key, label, symbols: [] })
+  const ownChips = [
+    ...(group !== 'none' ? [chip('list:group', `By ${GROUP_BY_LABELS[group].toLowerCase()}`)] : []),
+    ...(quick ? [chip('list:quick', QUICK_LABELS[quick])] : []),
+    ...(sparesOnly ? [chip('list:spares', 'Spares')] : []),
+  ]
 
   if (cards.length === 0) {
     return (
@@ -300,42 +311,36 @@ export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOp
 
   return (
     <>
-      {unsorted && viewTotal(noBinder) > 0 && !q && !quick && (
-        <div className="list wide-list rise" style={{ ...rise(1), marginBottom: 14 }}>
-          <button type="button" className="brow press unsorted-row" onClick={() => navigate(`/collections/${unsorted.id}`)}>
-            <div className="icon-tile"><Icon name="inbox" /></div>
-            <div style={{ minWidth: 0 }}>
-              <div className="brow-name">{NO_BINDER_TITLE}</div>
-              <div className="brow-meta"><span>{noBinderLine(noBinder)}</span></div>
-            </div>
-            <Icon name="chevron_right" style={{ color: 'var(--t2)' }} />
-          </button>
-        </div>
-      )}
-
-      {!q && !quick && group === 'none' && (
-        <>
-          <DashboardPanel dashboard={dashboard} loading={cardsById === undefined} />
-          {/* Where the value sits — by set, colour, rarity, type — and the dearest cards. */}
-          <BreakdownPanel breakdown={breakdown} onViewCard={(c) => navigate(`/card/${encodeURIComponent(c.name)}?id=${c.id}`)} />
-        </>
-      )}
-
       {filterOpen && (
         <div className="rise" style={{ maxWidth: size === 'phone' ? undefined : 560 }}>
+          <div className="sf-panel card-list-options">
+            <div className="field-label" id="cards-group-by">Group by</div>
+            <div className="chips wrap" role="group" aria-labelledby="cards-group-by">
+              {GROUP_BYS.map((g) => <PillChip key={g} label={GROUP_BY_LABELS[g]} selected={group === g} onClick={() => onGroup(g)} />)}
+            </div>
+            <div className="field-label" id="cards-show-only" style={{ marginTop: 12 }}>Show only</div>
+            {/* One quick filter at a time; or the spares: binder cards no deck of yours plays. */}
+            <div className="chips wrap" role="group" aria-labelledby="cards-show-only">
+              {QUICK_FILTERS.map((qf) => (
+                <PillChip key={qf} label={QUICK_LABELS[qf]} count={quickCount(qf, unquick, quickIds)} selected={quick === qf} onClick={() => onQuick(quick === qf ? null : qf)} />
+              ))}
+              {(spareCards.length > 0 || sparesOnly) && <PillChip label="Spares" count={spareCards.length} selected={sparesOnly} onClick={() => setSparesOnly((v) => !v)} />}
+            </div>
+          </div>
           <CollectionFilterPanel filter={cardFilter} onChange={setCardFilter} onAdvanced={() => setAdvOpen(true)} onClear={clearFilters} anyOn={filtering} userTagOptions={userTagOptions} />
+          <button type="button" className="btn gold block" style={{ marginTop: 10, minHeight: 48 }} onClick={onCloseFilter}>{showCardsLabel(shown.length)}</button>
         </div>
       )}
-      {!filterOpen && filtering && (
+      {!filterOpen && (filtering || quick || sparesOnly || group !== 'none') && (
         <div style={{ marginTop: 10, maxWidth: size === 'phone' ? undefined : 560 }}>
           <ActiveFilterChips
-            chips={filterChips(cardFilter, advFilter, {
+            chips={[...ownChips, ...filterChips(cardFilter, advFilter, {
               binderName: (id) => collections.find((c) => c.id === id)?.name,
               placeName: (id) => placesOf(collections).find((p) => p.id === id)?.name,
               formatLocal: (n) => money.formatLocal(n),
-            })}
-            onRemove={(key) => { const next = removeChip(cardFilter, advFilter, key); setCardFilter(next.basic); setAdvFilter(next.advanced) }}
-            onClear={clearFilters}
+            })]}
+            onRemove={(key) => { if (key === 'list:group') return onGroup('none'); if (key === 'list:quick') return onQuick(null); if (key === 'list:spares') return setSparesOnly(false); const next = removeChip(cardFilter, advFilter, key); setCardFilter(next.basic); setAdvFilter(next.advanced) }}
+            onClear={() => { clearFilters(); setSparesOnly(false); onClearList() }}
           />
         </div>
       )}
@@ -351,53 +356,43 @@ export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOp
           onClose={() => setAdvOpen(false)}
         />
       )}
-      {/* Quick filters: one at a time; each has its full screen behind "Manage…". */}
-      <div className="ctabs-row" role="group" aria-label="Quick filters">
-        {QUICK_FILTERS.map((qf) => (
-          <PillChip key={qf} label={QUICK_LABELS[qf]} count={quickCount(qf, unquick, quickIds)} selected={quick === qf} onClick={() => onQuick(quick === qf ? null : qf)} />
-        ))}
-      </div>
+      {/* A quick filter's full screen: the loans, what's for sale… */}
       {quick && (
         <button type="button" className="link" style={{ marginTop: 8 }} onClick={() => navigate(QUICK_ROUTES[quick])}>Manage… · {QUICK_MANAGE[quick]}</button>
       )}
-      <div className="ctabs-row" role="group" aria-label="Group by">
-        <span className="lbl">Group by</span>
-        {GROUP_BYS.map((g) => <PillChip key={g} label={GROUP_BY_LABELS[g]} selected={group === g} onClick={() => onGroup(g)} />)}
-      </div>
-      {(spareCards.length > 0 || decks.length > 0) && !quick && (
-        <div className="chips" style={{ marginTop: 10 }}>
-          {spareCards.length > 0 && (
-            <PillChip
-              label={`Spares · ${spareCards.length}`}
-              icon="swap_horiz"
-              selected={sparesOnly}
-              onClick={() => setSparesOnly((v) => !v)}
-            />
-          )}
-          {decks.length > 0 && (
-            <PillChip
-              label={thinCount > 0 ? `Spread thin · ${thinCount}` : 'Spread thin'}
-              icon="call_split"
-              onClick={() => navigate('/collections/thin')}
-            />
-          )}
-          {sparesOnly && (
-            <button type="button" className="btn gold sm" onClick={() => setOffering(true)}>
-              <Icon name="handshake" aria-hidden />Offer in a trade
-            </button>
-          )}
-        </div>
+      {/* Spares are what a trade is usually made of. */}
+      {sparesOnly && spareCards.length > 0 && !quick && (
+        <button type="button" className="btn line sm" style={{ marginTop: 10 }} onClick={() => setOffering(true)}>
+          <Icon name="handshake" aria-hidden />Offer in a trade
+        </button>
       )}
-      <div className="dim search-note">
-        {sparesOnly
-          ? <>{shown.length} spare {shown.length === 1 ? 'card' : 'cards'} — in your binders, in none of your decks</>
-          : filtering || quick
-            ? <>{shown.length} {shown.length === 1 ? 'card' : 'cards'}{dashboard && ` · ${money.format(shownValue)}`}{tagHits.length > 0 && ` · tag: ${tagHits.slice(0, 2).map(tagLabel).join(', ')}${tagHits.length > 2 ? '…' : ''}`}</>
-          : q
-            ? <>{shown.length} of {cards.length} unique match{tagHits.length > 0 && ` · tag: ${tagHits.slice(0, 2).map(tagLabel).join(', ')}${tagHits.length > 2 ? '…' : ''}`}</>
-            : <>{cards.reduce((n, c) => n + c.total, 0)} cards · {cards.length} unique (across all binders &amp; decks)</>}
-        {tagging && ' · finding tags…'}
+      {/* One line over the cards: how many, and what needs doing. With nothing narrowed down it opens the totals. */}
+      <div className="cards-summary">
+        {plain ? (
+          <button type="button" className="cards-count" aria-expanded={totalsOpen} title={totalsOpen ? 'Hide totals' : 'Show totals'} onClick={() => setTotalsOpen((o) => !o)}>
+            <span>{cardsSummary(cards.reduce((n, c) => n + c.total, 0), cards.length)}{tagging && ' · finding tags…'}</span>
+            <Icon name={totalsOpen ? 'expand_less' : 'expand_more'} aria-hidden />
+          </button>
+        ) : (
+          <div className="cards-count" role="status">
+            <span>
+              {filtering || quick || sparesOnly
+                ? <>{shown.length} {shown.length === 1 ? 'card' : 'cards'}{dashboard && ` · ${money.format(shownValue)}`}</>
+                : <>{shown.length} of {cards.length} unique match</>}
+              {tagHits.length > 0 && ` · tag: ${tagHits.slice(0, 2).map(tagLabel).join(', ')}${tagHits.length > 2 ? '…' : ''}`}
+              {tagging && ' · finding tags…'}
+            </span>
+          </div>
+        )}
+        {attention}
       </div>
+      {plain && totalsOpen && (
+        <>
+          <DashboardPanel dashboard={dashboard} loading={cardsById === undefined} />
+          {/* Where the value sits — by set, colour, rarity, type — and the dearest cards. */}
+          <BreakdownPanel breakdown={breakdown} onViewCard={(c) => navigate(`/card/${encodeURIComponent(c.name)}?id=${c.id}`)} />
+        </>
+      )}
       {notice && <div className="notice" style={{ marginTop: 10 }}><Icon name="check_circle" style={{ color: 'var(--ok)', fontSize: 18, marginRight: 6 }} />{notice}</div>}
 
       {shown.length === 0 ? (

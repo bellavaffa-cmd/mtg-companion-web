@@ -77,6 +77,9 @@ const DECK_VIEW_KEY = 'mtgweb_deck_cards_view'
 /** How the Cards tab groups the deck (decks/categories.ts), remembered in this browser for every deck. */
 const DECK_GROUPING_KEY = 'mtgweb_deck_grouping'
 
+/** The deck menu's groups, in order; the two longest start folded. The Android app's DECK_MENU_GROUPS. */
+const DECK_MENU_GROUPS = ['Play', 'Cards', 'Your cards', 'Deck']
+
 export function DeckDetailPage() {
   const money = useMoney()
   const { id } = useParams<{ id: string }>()
@@ -991,33 +994,33 @@ export function DeckDetailPage() {
           title={deck.name}
           subtitle={`${totalCards} cards · ${DECK_OWNERSHIP_LABELS[deck.ownership]}`}
           imageUrl={deck.commander?.imageUrl ?? null}
-          actions={[
-            { label: 'Share with friends', icon: 'group', detail: 'View only — friends, pods or a link', onClick: () => setSharing(true) },
+          actions={([
+            { label: 'Share with friends', section: 'Deck', icon: 'group', detail: 'View only — friends, pods or a link', onClick: () => setSharing(true) },
             ...(deck.cards.length > 0 && !limited
-              ? [{ label: 'Upgrade with my cards', icon: 'upgrade', detail: 'Swaps from cards you already own', onClick: () => { setTabName('Suggestions'); setDeckSheet(false); openUpgrade() } }]
+              ? [{ label: 'Upgrade with my cards', section: 'Play', icon: 'upgrade', detail: 'Swaps from cards you already own', onClick: () => { setTabName('Suggestions'); setDeckSheet(false); openUpgrade() } }]
               : []),
-            { label: 'Playtest', icon: 'playing_cards', detail: 'Mulligan, play or draw, then turns', onClick: () => setGoldfish(true) },
-            { label: 'Compare with…', icon: 'compare_arrows', detail: 'Another deck or a saved version', onClick: () => setComparePicking(true) },
-            { label: 'History', icon: 'history', detail: 'Every change to the list, and versions saved by name', onClick: () => navigate(`/decks/${deck.id}/history`) },
+            { label: 'Playtest', section: 'Play', icon: 'playing_cards', detail: 'Mulligan, play or draw, then turns', onClick: () => setGoldfish(true) },
+            { label: 'Compare with…', section: 'Play', icon: 'compare_arrows', detail: 'Another deck or a saved version', onClick: () => setComparePicking(true) },
+            { label: 'History', section: 'Play', icon: 'history', detail: 'Every change to the list, and versions saved by name', onClick: () => navigate(`/decks/${deck.id}/history`) },
             // Building it from storage, and taking it apart again (collection/pullList.ts).
             ...(!holdsCards(deck)
-              ? [{ label: 'Build this deck', icon: 'inventory_2', detail: 'A pull list: its cards, location by location', onClick: () => navigate(`/decks/${deck.id}/pull`) }]
+              ? [{ label: 'Build this deck', section: 'Your cards', icon: 'inventory_2', detail: 'A pull list: its cards, location by location', onClick: () => navigate(`/decks/${deck.id}/pull`) }]
               : pullNeeds(deck).length > 0
-                ? [{ label: 'Pull list', icon: 'inventory_2', detail: 'Fetch the cards it still needs from storage', onClick: () => navigate(`/decks/${deck.id}/pull`) }]
+                ? [{ label: 'Pull list', section: 'Your cards', icon: 'inventory_2', detail: 'Fetch the cards it still needs from storage', onClick: () => navigate(`/decks/${deck.id}/pull`) }]
                 : []),
             ...(holdsCards(deck) && deck.cards.some((c) => c.quantity - proxyCopies(deck, c) > 0)
-              ? [{ label: 'Take apart', icon: 'move_down', detail: 'A list to put its cards back where they go', onClick: () => navigate(`/decks/${deck.id}/put-back`) }]
+              ? [{ label: 'Take apart', section: 'Your cards', icon: 'move_down', detail: 'A list to put its cards back where they go', onClick: () => navigate(`/decks/${deck.id}/put-back`) }]
               : []),
             // Where its real copies are kept when they're out (collection/binderViews.ts): Physical and Proxy decks.
             ...(countsAsOwned(deck) && deck.cards.some((c) => ownedCopies(deck, c) > 0)
-              ? [{ label: 'Put all cards in a binder…', icon: 'collections', detail: 'Every card not in one yet — they stay in the deck', onClick: () => setPuttingAllInBinder(true) }]
+              ? [{ label: 'Put all cards in a binder…', section: 'Your cards', icon: 'collections', detail: 'Every card not in one yet — they stay in the deck', onClick: () => setPuttingAllInBinder(true) }]
               : []),
-            { label: 'Print proxies…', icon: 'print', detail: 'Nine to a page at real size, to cut out', onClick: () => setPrintingProxies(true) },
-            { label: 'Who has it?', icon: 'person_search', detail: "Friends who own the cards you're missing", onClick: () => setWhoHas(true) },
-            { label: 'Make this a goal', icon: 'flag', detail: 'Foil every card, or own every card — with its progress', onClick: () => setMakingGoal(true) },
+            { label: 'Print proxies…', section: 'Cards', icon: 'print', detail: 'Nine to a page at real size, to cut out', onClick: () => setPrintingProxies(true) },
+            { label: 'Who has it?', section: 'Cards', icon: 'person_search', detail: "Friends who own the cards you're missing", onClick: () => setWhoHas(true) },
+            { label: 'Make this a goal', section: 'Cards', icon: 'flag', detail: 'Foil every card, or own every card — with its progress', onClick: () => setMakingGoal(true) },
             ...(missing.length > 0
               ? [{
-                  label: 'Buy missing cards',
+                  label: 'Buy missing cards', section: 'Cards',
                   icon: 'shopping_cart',
                   detail: `${missing.length} ${missing.length === 1 ? 'card' : 'cards'} at TCGplayer`,
                   onClick: () => {
@@ -1026,7 +1029,7 @@ export function DeckDetailPage() {
                     setDeckSheet(false)
                   },
                 }, {
-                  label: 'Add missing to Wishlist',
+                  label: 'Add missing to Wishlist', section: 'Cards',
                   icon: 'star',
                   tone: 'gold' as const,
                   detail: `${missing.length} ${missing.length === 1 ? 'card' : 'cards'} you don't own`,
@@ -1041,19 +1044,20 @@ export function DeckDetailPage() {
               : []),
             ...(limited
               ? [
-                  { label: 'Add basic lands', icon: 'landscape', detail: '17 for 40 cards, by the colours you play', onClick: () => setAddingBasics(true) },
-                  { label: 'Add pool to a binder', icon: 'collections', detail: 'Every card here, deck and pool, copied into a binder', onClick: () => setPoolToBinder(true) },
+                  { label: 'Add basic lands', section: 'Cards', icon: 'landscape', detail: '17 for 40 cards, by the colours you play', onClick: () => setAddingBasics(true) },
+                  { label: 'Add pool to a binder', section: 'Your cards', icon: 'collections', detail: 'Every card here, deck and pool, copied into a binder', onClick: () => setPoolToBinder(true) },
                 ]
               : []),
-            { label: 'Import list', icon: 'upload_file', detail: 'Paste a decklist or choose a file', onClick: () => setImporting(true) },
-            { label: 'Export list', icon: 'ios_share', detail: 'Simple, exact printing, Arena or MTGO', onClick: () => setShowExport(true) },
-            { label: 'Deck details', icon: 'tune', detail: 'Format, ownership, commander, companion and tags', onClick: () => setTabName('Details') },
-            { label: 'Move to folder…', icon: 'folder', detail: folderOf(deck) ? `In ${folderOf(deck)}` : 'File it on your decks list', onClick: () => setFiling(true) },
+            { label: 'Import list', section: 'Cards', icon: 'upload_file', detail: 'Paste a decklist or choose a file', onClick: () => setImporting(true) },
+            { label: 'Export list', section: 'Cards', icon: 'ios_share', detail: 'Simple, exact printing, Arena or MTGO', onClick: () => setShowExport(true) },
+            { label: 'Deck details', section: 'Deck', icon: 'tune', detail: 'Format, ownership, commander, companion and tags', onClick: () => setTabName('Details') },
+            { label: 'Move to folder…', section: 'Deck', icon: 'folder', detail: folderOf(deck) ? `In ${folderOf(deck)}` : 'File it on your decks list', onClick: () => setFiling(true) },
             isArchived(deck)
-              ? { label: 'Back on the decks list', icon: 'unarchive', detail: 'Out of Archived, and offered in pickers again', onClick: () => { changeDeck(deck.id, (d) => withArchived(d, false)); setNotice('Back on your decks list.') } }
-              : { label: 'Archive', icon: 'archive', detail: 'Kept, but hidden from the list and from pickers', onClick: () => { changeDeck(deck.id, (d) => withArchived(d, true)); setNotice('Archived. Find it under Archived on your decks list.') } },
-            { label: 'Delete deck', icon: 'delete', tone: 'danger', detail: 'Asks first — it goes from your other devices too', onClick: () => setConfirmDelete(true) },
-          ]}
+              ? { label: 'Back on the decks list', section: 'Deck', icon: 'unarchive', detail: 'Out of Archived, and offered in pickers again', onClick: () => { changeDeck(deck.id, (d) => withArchived(d, false)); setNotice('Back on your decks list.') } }
+              : { label: 'Archive', section: 'Deck', icon: 'archive', detail: 'Kept, but hidden from the list and from pickers', onClick: () => { changeDeck(deck.id, (d) => withArchived(d, true)); setNotice('Archived. Find it under Archived on your decks list.') } },
+            { label: 'Delete deck', section: 'Deck', icon: 'delete', tone: 'danger', detail: 'Asks first — it goes from your other devices too', onClick: () => setConfirmDelete(true) },
+          ] satisfies SheetAction[]).sort((x, y) => DECK_MENU_GROUPS.indexOf(x.section ?? '') - DECK_MENU_GROUPS.indexOf(y.section ?? ''))}
+          foldedSections={['Cards', 'Your cards']}
           onClose={() => setDeckSheet(false)}
         />
       )}

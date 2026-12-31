@@ -18,7 +18,7 @@ import {
   canMoveInto, cardsByPlace, childrenOf, copiesWithin, DEFAULT_POCKETS, PLACE_KIND_LABELS, PLACE_KINDS, placeAndInside, placeSubtitle,
   placeTree, placesOf, savePlace, SORT_RULE_LABELS, SORT_RULES, storageSummary, type PlacedCard, type StorageSummary,
 } from './storagePlaces'
-import { useUpkeep } from './useUpkeep'
+import { useAttention } from './useUpkeep'
 import { sealedOf, sealedTotalUsd } from './sealed'
 import { useMoney } from '../money/currency'
 import { gearOf, gearSummary } from './gear'
@@ -29,8 +29,7 @@ import { useStorageFilterFacts } from './useStorageFilterFacts'
 import { cardsFilterActive, filterCopies, filterTotals, NO_CARDS_FILTER, placedCopyUsd, storageMatchingTitle, totalsLine, type CardsFilter } from './placeFilter'
 import { copiesByPlace, walkPullList } from './pullList'
 import { startWalk } from './walkSession'
-import { holdsMap, overlapLine, overlaps, placeOrderOf, placeRules, ruleSections, withRules, type Holds } from './storageRules'
-import type { SplitLevel } from './sortRecipes'
+import { holdsMap, overlapLine, overlaps, placeOrderOf, placeRules, withRules, type Holds } from './storageRules'
 import { HoldsDialog, RuleOrderDialog, RulesFields } from './StorageRulesUi'
 import { ruleCardsOf } from './storageRulesView'
 import { fileByRules, placedCopiesOf, unplacedFilings } from './ruleFiling'
@@ -66,7 +65,7 @@ export function StorageTab({ query = '', onSearchEverywhere, filter = NO_CARDS_F
   const [sortingByRules, setSortingByRules] = useState(false)
   const share = summary.total > 0 ? summary.placed / summary.total : 0
   const putAway = () => (places.length === 0 ? navigate('/collections/setup') : setChoosing(true))
-  const upkeep = useUpkeep()
+  const attention = useAttention()
   const money = useMoney()
   const sealed = sealedOf(collections)
   const graded = gradedOf(collections)
@@ -218,7 +217,7 @@ export function StorageTab({ query = '', onSearchEverywhere, filter = NO_CARDS_F
         <ActionSheet
           title="Storage"
           actions={[
-            { label: upkeep.items.length > 0 ? `Upkeep · ${upkeep.items.length}` : 'Upkeep', icon: 'task_alt', detail: "What's worth doing this week", onClick: () => navigate('/collections/upkeep') },
+            { label: attention > 0 ? `Upkeep · ${attention}` : 'Upkeep', icon: 'task_alt', detail: "What's worth doing this week", onClick: () => navigate('/collections/upkeep') },
             { label: 'Set up storage', icon: 'inventory_2', detail: 'Make your locations from what you keep cards in', onClick: () => navigate('/collections/setup') },
             { label: 'Value by location', icon: 'payments', detail: "What each box and binder is worth", onClick: () => navigate('/collections/value') },
             { label: 'Space', icon: 'inventory_2', detail: 'How full each location is', onClick: () => navigate('/collections/space') },
@@ -300,7 +299,7 @@ export function PlacePicker({ title, onPick, onClose, without }: { title: string
 
 /**
  * Make a place, or change one: its name, what it is, where it sits and how it's organised — and its rules
- * (storageRules.ts): what it holds, its sections and its order, with a warning when they overlap
+ * (storageRules.ts): what it holds and its order, with a warning when they overlap
  * another place's.
  */
 export function PlaceDialog({ place, parentId, onDismiss, onSaved }: {
@@ -315,11 +314,9 @@ export function PlaceDialog({ place, parentId, onDismiss, onSaved }: {
   const [pockets, setPockets] = useState(String(place?.pocketsPerPage ?? DEFAULT_POCKETS))
   // A binder's order (collection/binderPages.ts).
   const [rule, setRule] = useState<SortRule | ''>(place?.sortRule ?? '')
-  const [sections, setSections] = useState((place?.sections ?? []).join(', '))
   // The rules, as the place goes by them now — an older app's sorting rule read as what it meant.
   const [start] = useState(() => (place ? placeRules(place) : { holds: null, sectionsBy: null, sortBy: [] as string[] }))
   const [holds, setHolds] = useState<Holds | null>(start.holds)
-  const [level, setLevel] = useState<SplitLevel | null>(start.sectionsBy)
   const [sortKey, setSortKey] = useState(start.sortBy.join(','))
   const [choosingHolds, setChoosingHolds] = useState(false)
   const [ruleOrder, setRuleOrder] = useState(false)
@@ -332,14 +329,12 @@ export function PlaceDialog({ place, parentId, onDismiss, onSaved }: {
   const ruleCards = useMemo(() => ruleCardsOf(stored, facts), [stored, facts])
 
   const built = (id: string): StoragePlace => {
-    const list = sections.split(',').map((s) => s.trim()).filter(Boolean)
     const base: StoragePlace = {
       id,
       name: name.trim(),
       kind,
       ...(parent ? { parentId: parent } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
-      ...(!isBinder && list.length > 0 ? { sections: list } : {}),
       ...(isBinder && Number(pockets) > 0 && Number(pockets) !== DEFAULT_POCKETS ? { pocketsPerPage: Math.round(Number(pockets)) } : {}),
       // A binder's order (collection/binderPages.ts); anything else's is written from its rules (withRules).
       ...(isBinder && rule ? { sortRule: rule } : {}),
@@ -349,10 +344,9 @@ export function PlaceDialog({ place, parentId, onDismiss, onSaved }: {
       ...(place?.capacity !== undefined ? { capacity: place.capacity } : {}),
       ...(place?.pages !== undefined ? { pages: place.pages } : {}),
       ...(place?.holds ? { holds: place.holds } : {}),
-      ...(place?.sectionsBy ? { sectionsBy: place.sectionsBy } : {}),
       ...(place?.sortBy ? { sortBy: place.sortBy } : {}),
     }
-    return withRules(base, holds ? holdsMap(holds.basic, holds.advanced) : null, isBinder ? null : level, isBinder ? [] : sortKey.split(',').filter(Boolean))
+    return withRules(base, holds ? holdsMap(holds.basic, holds.advanced) : null, null, isBinder ? [] : sortKey.split(',').filter(Boolean))
   }
   const overlapLines = holds && ruleCards.length > 0
     ? overlaps(built(place?.id ?? 'new'), places, placeOrderOf(collections), ruleCards, (n) => facts.toUsd?.(n) ?? n).map(overlapLine)
@@ -414,28 +408,19 @@ export function PlaceDialog({ place, parentId, onDismiss, onSaved }: {
         isBinder={isBinder}
         holds={holds}
         onHolds={setHolds}
-        level={level}
-        onLevel={(l) => { setLevel(l); setSections(ruleSections(l).join(', ')) }}
         sortKey={sortKey}
         onSortKey={setSortKey}
         overlaps={overlapLines}
         onRuleOrder={() => setRuleOrder(true)}
         onChooseHolds={() => setChoosingHolds(true)}
       />
-      {!isBinder && (level || kind === 'BOX' || sections.trim()) && (
-        <>
-          <div className="field-label" style={{ marginTop: 12 }}>Sections</div>
-          <input className="input" value={sections} onChange={(e) => setSections(e.target.value)} placeholder="White, Blue, Black…" />
-          <div className="dim" style={{ marginTop: 6 }}>In order, with commas between. Cards put away go in the section the rule gives them; rename them as you like.</div>
-        </>
-      )}
     </Dialog>
   )
 }
 
 /**
  * "Sort them by my rules": every copy with no location yet goes to the location whose rules fit it,
- * with its section, as Put away would send it — shown first (how many to each, how many fit nowhere,
+ * as Put away would send it — shown first (how many to each, how many fit nowhere,
  * which go over their size), done on Sort. The cards' data comes from Scryfall, so it needs the internet.
  */
 function SortByRulesDialog({ onDismiss }: { onDismiss: () => void }) {
@@ -480,7 +465,7 @@ function SortByRulesDialog({ onDismiss }: { onDismiss: () => void }) {
         : total === 0 ? <p className="muted" style={{ marginTop: 0 }}>None of your cards with no location fit a location’s rules. Give a location a rule under Change location.</p>
         : (
           <>
-            <p className="muted" style={{ marginTop: 0 }}>Each card goes to the location whose rules fit it, with its section, as if you’d put it away. Nothing that has a location moves.</p>
+            <p className="muted" style={{ marginTop: 0 }}>Each card goes to the location whose rules fit it, as if you’d put it away. Nothing that has a location moves.</p>
             <FiledLines filed={preview} places={places} />
           </>
         )}

@@ -1,12 +1,11 @@
 // The places' rules on screen (the logic is storageRules.ts): the rule editor inside the place dialog
-// (what it holds, its sections, its order), the Rule order list to drag places into the order they're
+// (what it holds and its order), the Rule order list to drag places into the order they're
 // tried, and what doesn't belong in a place. Mirrors the Android app's StorageRulesUi.kt
 // (ui/collection/StorageRulesUi.kt).
 
 import { useMemo, useState } from 'react'
 import { Dialog } from '../components/Dialog'
 import { Icon } from '../components/Icon'
-import { PillChip } from '../components/kit'
 import { useSync } from '../sync/SyncContext'
 import type { Collection } from '../types/models'
 import { AdvancedFilterPage } from './AdvancedFilterPage'
@@ -14,7 +13,6 @@ import { NO_ADVANCED_FILTER, advancedActive, type AdvancedFilter } from './advan
 import { NO_COLLECTION_FILTER, filterActive, type CollectionFilter } from './cardFilter'
 import { CollectionFilterPanel } from './CollectionFilterPanel'
 import { useSavedFilters } from './savedFilters'
-import { LEVEL_BYS, LEVEL_LABELS, splitLevel, type LevelBy, type SplitLevel } from './sortRecipes'
 import {
   SORT_BY_CHOICES, holdsMatch, holdsSummary, movedInOrder, placeOrderOf, rulePlaces, rulesLine, withPlaceOrder,
   type Holds, type Misfit, type RuleCard,
@@ -23,27 +21,16 @@ import { placeTree, placesOf, type Spot } from './storagePlaces'
 import { allUserTags } from './userTags'
 import { isWishlist } from './wishlist'
 import { PLACE_ICONS } from './StorageTab'
-import { levelOptionsText, withLevelOptions } from './storageRulesView'
-
-const OPTIONS_LABEL: Partial<Record<LevelBy, string>> = {
-  VALUE: 'Price bands start at, in US dollars (highest first)',
-  MANA_VALUE: 'Mana value sections start at',
-  NUMBER: 'Number sections start at',
-  NAME: 'Letter sections start at',
-  SET: 'Sets with a section each (blank: one per set)',
-}
 
 /**
  * The rule editor in the place dialog: "Holds" (Everything, Choose… or a saved filter), and — for
- * anything but a binder — "Sections by" and "Then sorted by". The warnings below say which places'
- * rules overlap, with a way to Rule order.
+ * anything but a binder — "Then sorted by". Locations have no sections (withNoSections). The warnings
+ * below say which places' rules overlap, with a way to Rule order.
  */
-export function RulesFields({ isBinder, holds, onHolds, level, onLevel, sortKey, onSortKey, overlaps, onRuleOrder, onChooseHolds }: {
+export function RulesFields({ isBinder, holds, onHolds, sortKey, onSortKey, overlaps, onRuleOrder, onChooseHolds }: {
   isBinder: boolean
   holds: Holds | null
   onHolds: (h: Holds | null) => void
-  level: SplitLevel | null
-  onLevel: (l: SplitLevel | null) => void
   sortKey: string
   onSortKey: (k: string) => void
   overlaps: string[]
@@ -53,7 +40,6 @@ export function RulesFields({ isBinder, holds, onHolds, level, onLevel, sortKey,
   const { collections } = useSync()
   const { saved } = useSavedFilters()
   const places = placesOf(collections)
-  const [optionsText, setOptionsText] = useState(levelOptionsText(level))
   const holdsLine = holds
     ? `Holds ${holdsSummary(holds.basic, holds.advanced, (id) => collections.find((c) => c.id === id)?.name, (id) => places.find((p) => p.id === id)?.name)}`
     : 'Everything'
@@ -83,32 +69,6 @@ export function RulesFields({ isBinder, holds, onHolds, level, onLevel, sortKey,
       </select>
       {!isBinder && (
         <>
-          <div className="field-label" style={{ marginTop: 12 }}>Sections by</div>
-          <select
-            className="input"
-            aria-label="Sections by"
-            value={level?.by ?? ''}
-            onChange={(e) => {
-              const by = e.target.value as LevelBy | ''
-              const next = by ? splitLevel({ by, ...(by === 'COLOUR' ? { lands: true } : {}) }) : null
-              setOptionsText(levelOptionsText(next))
-              onLevel(next)
-            }}
-          >
-            <option value="">None</option>
-            {LEVEL_BYS.map((b) => <option key={b} value={b}>{LEVEL_LABELS[b]}</option>)}
-          </select>
-          {level?.by === 'COLOUR' && (
-            <div className="chips" style={{ marginTop: 8 }}>
-              <PillChip label="Lands get their own section" selected={!!level.lands} onClick={() => onLevel(splitLevel({ ...level, lands: !level.lands }))} />
-            </div>
-          )}
-          {level && OPTIONS_LABEL[level.by] && (
-            <>
-              <div className="field-label" style={{ marginTop: 8 }}>{OPTIONS_LABEL[level.by]}</div>
-              <input className="input" value={optionsText} onChange={(e) => { setOptionsText(e.target.value); onLevel(withLevelOptions(level, e.target.value)) }} />
-            </>
-          )}
           <div className="field-label" style={{ marginTop: 12 }}>Then sorted by</div>
           <select className="input" aria-label="Then sorted by" value={sortKey} onChange={(e) => onSortKey(e.target.value)}>
             <option value="">Not sorted</option>

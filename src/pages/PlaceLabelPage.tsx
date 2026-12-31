@@ -15,7 +15,6 @@ import '../collection/storage.css'
 
 const SHOW_CHIPS: { key: keyof LabelShow; label: string }[] = [
   { key: 'where', label: 'Where it lives' },
-  { key: 'sections', label: 'Sections' },
   { key: 'rule', label: 'Sorting rule' },
   { key: 'count', label: 'Card count' },
 ]

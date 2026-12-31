@@ -1,6 +1,6 @@
 import { NewsPanel } from '../components/RelayPanels'
 import { rememberedSeat, remotePath } from '../lifecounter/seat'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSync } from '../sync/SyncContext'
 import { Icon } from '../components/Icon'
@@ -10,7 +10,7 @@ import {
 } from '../components/kit'
 import { useDeckColors } from '../components/useDeckColors'
 import { CardZoomModal } from '../components/CardZoomModal'
-import { InboxBadge, LAST_DECK_KEY } from '../components/Layout'
+import { LAST_DECK_KEY } from '../components/Layout'
 import { getRandomCard } from '../api/scryfall'
 import type { ScryfallCard } from '../types/scryfall'
 import { backImageUrl, cardTags, displayImageUrl, displayManaCost, displayOracleText } from '../types/scryfall'
@@ -334,10 +334,6 @@ export function HomePage() {
           {accountsAvailable && (
             <>
               <SyncButton />
-              <span className="badge-anchor">
-                <IconButton icon="group" label="Friends" onClick={() => navigate('/friends')} />
-                <InboxBadge dot />
-              </span>
               <IconButton
                 icon={account ? (cloud.failed ? 'cloud_off' : 'cloud_done') : 'account_circle'}
                 label="Account & sync"
@@ -368,43 +364,7 @@ export function HomePage() {
 
         {hero && <div className="rise" style={rise(1)}>{hero}</div>}
 
-        {!emptyHome && (
-          <div className="stats rise" style={{ ...rise(2), marginTop: 10 }}>
-            <StatFigure value={decks.length} label="Decks" onClick={() => navigate('/decks')} />
-            <StatFigure value={binderCount} label="Binders" onClick={() => navigate('/collections?tab=binders')} />
-            <StatFigure value={value?.usd ?? null} format={(v) => money.format(v, true)} label="Collection value" onClick={() => navigate('/value')} />
-          </div>
-        )}
-
-        <button type="button" className="banner press rise" style={{ ...rise(3), marginTop: 10 }} onClick={() => navigate('/life')}>
-          <Icon name="favorite" />
-          <span style={{ flex: 1 }}>Life counter — life, commander damage and turns for the whole table</span>
-          <Icon name="chevron_right" style={{ color: 'var(--t2)' }} />
-        </button>
-        <button type="button" className="banner press rise" style={{ ...rise(3), marginTop: 10 }} onClick={() => navigate('/rules')}>
-          <Icon name="gavel" />
-          <span style={{ flex: 1 }}>Rules — what a keyword does, and the official rulings for any card</span>
-          <Icon name="chevron_right" style={{ color: 'var(--t2)' }} />
-        </button>
-        {accountsAvailable && (
-          <button type="button" className="banner press rise" style={{ ...rise(3), marginTop: 10 }} onClick={() => navigate('/friends')}>
-            <Icon name="group" />
-            <span style={{ flex: 1 }}>Friends — share decks and binders, trade cards, join a life counter</span>
-            <InboxBadge />
-            <Icon name="chevron_right" style={{ color: 'var(--t2)' }} />
-          </button>
-        )}
-
-        {record && (
-          <div className="record rise" style={rise(3)}>
-            <span className="num" aria-hidden="true">{record}</span>
-            <span className="sr-only">{recordWords(wins, losses, draws)}</span>
-            <div>
-              <div className="record-title">Match record</div>
-              <div className="muted" style={{ fontSize: 12.5 }}>{Math.round((wins * 100) / results.length)}% win rate across all decks</div>
-            </div>
-          </div>
-        )}
+        <button type="button" className="btn gold block home-start rise" style={rise(2)} onClick={() => navigate('/life')}>Start a game</button>
 
         {!emptyHome && (
           <section className="rise" style={rise(3)}>
@@ -419,19 +379,51 @@ export function HomePage() {
           </section>
         )}
 
-        {cardOfDay && (
-          <section className="rise" style={rise(4)}>
-            <SectionHeader title="Card of the day" />
-            <CardOfDay card={cardOfDay} onOpen={() => setZoomCard(cardOfDay)} />
-          </section>
+        {/* Friends is in the bottom bar; Rules is at the top of Play and Search. */}
+        {!emptyHome && (
+          <FoldSection title="Your numbers" id="numbers" index={4}>
+            <div className="home-numbers">
+              <StatFigure value={decks.length} label="Decks" onClick={() => navigate('/decks')} />
+              <StatFigure value={binderCount} label="Binders" onClick={() => navigate('/collections?tab=binders')} />
+              <StatFigure value={value?.usd ?? null} format={(v) => money.format(v, true)} label="Collection value" onClick={() => navigate('/value')} />
+              <div className="stat">
+                <span className="num" aria-hidden={record ? true : undefined}>{record ?? <span style={{ color: 'var(--t2)' }}>—</span>}</span>
+                {record && <span className="sr-only">{recordWords(wins, losses, draws)}</span>}
+                <span className="lbl">{record ? `Match record · ${Math.round((wins * 100) / results.length)}% wins` : 'No games logged yet'}</span>
+              </div>
+            </div>
+          </FoldSection>
         )}
-
-        <section style={{ marginTop: 18 }}>
-          <NewsPanel index={5} />
-        </section>
+        <FoldSection title="Card of the day and news" id="news" index={5}>
+          {cardOfDay && <CardOfDay card={cardOfDay} onOpen={() => setZoomCard(cardOfDay)} />}
+          <div style={{ marginTop: 18 }}><NewsPanel index={5} /></div>
+        </FoldSection>
       </div>
       {zoom}
     </>
+  )
+}
+
+/** Which of Home's folded sections are open, on this device. All start folded. */
+const FOLD_KEY = 'mtgweb_home_open_'
+
+/** A section of Home that's one row until tapped; it stays as it was left. The Android app's FoldSection (HomeScreen.kt). */
+function FoldSection({ title, id, index, children }: { title: string; id: string; index: number; children: ReactNode }) {
+  const [open, setOpen] = useState(() => {
+    try { return localStorage.getItem(FOLD_KEY + id) === '1' } catch { return false }
+  })
+  const toggle = () => {
+    try { localStorage.setItem(FOLD_KEY + id, open ? '0' : '1') } catch { /* folded again next time */ }
+    setOpen(!open)
+  }
+  return (
+    <section className="home-fold rise" style={rise(index)}>
+      <button type="button" className="home-fold-h press" aria-expanded={open} onClick={toggle}>
+        <span>{title}</span>
+        <Icon name={open ? 'expand_less' : 'expand_more'} aria-hidden />
+      </button>
+      {open && <div className="home-fold-body">{children}</div>}
+    </section>
   )
 }
 

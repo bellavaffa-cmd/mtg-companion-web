@@ -33,7 +33,7 @@ import {
 } from './cardFilter'
 import { LEVEL_BYS, LEVEL_LABELS, bucketOf, levelBuckets, lowerWord, splitLevel, type RecipeCard, type SplitLevel } from './sortRecipes'
 import {
-  SORT_RULE_SHORT, cardFactsOf, cardsIn, letterOf, moveCopies, placeTree, placesOf, sameCardName,
+  SORT_RULE_SHORT, cardFactsOf, cardsIn, letterOf, moveCopies, placeTree, placesOf, sameCardName, storagePlace, withPlaces,
   type CardFacts, type PlacedCard, type Spot,
 } from './storagePlaces'
 import { spaceOf } from './boxSpace'
@@ -169,6 +169,49 @@ export function withRules(place: StoragePlace, holds: PlaceHolds | null, section
     ...(level ? { sectionsBy: level } : {}),
     ...(any || had ? { sortBy: order } : {}),
   }
+}
+
+/**
+ * Locations have no sections (the owner took them out): [collections] with every location's named
+ * sections and "Sections by" gone — each keeps what it holds and its order inside ("Then sorted by") —
+ * and every copy, graded card and loan's card without the section it had. Done as the library is read
+ * and on every change to it (SyncContext), so a section an older app writes is gone again here. The
+ * same [collections] when there's nothing to take out. The Android app's withNoSections
+ * (data/StoragePlaces.kt).
+ */
+export function withNoSections(collections: Collection[]): Collection[] {
+  const bare = <T extends { section?: string }>(x: T): T => {
+    if (x.section === undefined) return x
+    const out = { ...x }
+    delete out.section
+    return out
+  }
+  const each = <T,>(list: T[], f: (x: T) => T): T[] => {
+    const out = list.map(f)
+    return out.some((x, i) => x !== list[i]) ? out : list
+  }
+  return each(collections, (c) => {
+    const entries = each(c.entries, (e) => {
+      const places = e.places
+      if (!places?.some((l) => l.section !== undefined)) return e
+      return withPlaces(e, places.map(bare))
+    })
+    const storagePlaces = c.storagePlaces && each(c.storagePlaces, (p) => {
+      const old = p.sortBy === undefined && placeRules(p).sectionsBy !== null
+      if (p.sections === undefined && p.sectionsBy === undefined && !old) return p
+      if (p.kind === 'BINDER') return storagePlace(without(p, 'sections', 'sectionsBy'))
+      const sortBy = placeRules(p).sortBy
+      const rule = sortRuleFor(null, sortBy)
+      return storagePlace({ ...without(p, 'sections', 'sectionsBy', 'sortRule'), sortBy, ...(rule ? { sortRule: rule } : {}) })
+    })
+    const graded = c.graded && each(c.graded, bare)
+    const loans = c.loans && each(c.loans, (l) => {
+      const cards = each(l.cards, bare)
+      return cards === l.cards ? l : { ...l, cards }
+    })
+    if (entries === c.entries && storagePlaces === c.storagePlaces && graded === c.graded && loans === c.loans) return c
+    return { ...c, entries, ...(storagePlaces ? { storagePlaces } : {}), ...(graded ? { graded } : {}), ...(loans ? { loans } : {}) }
+  })
 }
 
 /** Whether a place has a rule to put cards away by: it holds something particular, or it has sections or an order. */

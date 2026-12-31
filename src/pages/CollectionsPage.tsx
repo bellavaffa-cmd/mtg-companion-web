@@ -19,7 +19,7 @@ import { EmptyState } from '../components/EmptyState'
 import { CollectionDetailPage } from './CollectionDetailPage'
 import { useCollectionValue } from '../collection/valueHistory'
 import { placesOf } from '../collection/storagePlaces'
-import { useUpkeep } from '../collection/useUpkeep'
+import { useAttention } from '../collection/useUpkeep'
 import {
   collectionRoute, COLLECTION_TABS, groupByOf, lastTab, needsAttentionLabel, placesUsed, quickOf, rememberTab, startTab, TAB_LABELS,
   type CollectionTab,
@@ -41,7 +41,7 @@ import '../collection/collectionHome.css'
 export function CollectionsPage() {
   const { collections, decks, deleteCollection, accountsAvailable } = useSync()
   // The Collection: one header — its value (tap: over time), sync, one search over the tab you're on,
-  // the filters (Cards) and "Needs attention · N" — and four tabs, always there: Cards, Binders,
+  // and the filters (Cards: Group by and Show only are in there too) — and four tabs, always there: Cards, Binders,
   // Storage, Wishlist, at ?tab=…. Old tabs and the old home's tiles map onto these (collectionLayout.ts);
   // with no tab it opens on the one used last. Mirrors the Android app's CollectionsScreen.kt.
   const [params, setParams] = useSearchParams()
@@ -50,8 +50,7 @@ export function CollectionsPage() {
   const navigate = useNavigate()
   const money = useMoney()
   const value = useCollectionValue(collections)
-  const upkeep = useUpkeep()
-  const attention = needsAttentionLabel(upkeep.items.length)
+  const attention = needsAttentionLabel(useAttention())
   const [query, setQuery] = useState('')
   const [filterOpen, setFilterOpen] = useState(false)
   const [filtersOn, setFiltersOn] = useState(0)
@@ -99,6 +98,13 @@ export function CollectionsPage() {
     next.set('tab', tab)
     if (v) next.set(key, v)
     else next.delete(key)
+    setParams(next, { replace: true })
+  }
+  const clearList = () => {
+    const next = new URLSearchParams(params)
+    next.set('tab', tab)
+    next.delete('group')
+    next.delete('quick')
     setParams(next, { replace: true })
   }
   const searchEverywhere = () => navigate(`/collections/find${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`)
@@ -152,11 +158,6 @@ export function CollectionsPage() {
             )}
             {tab === 'storage' && <FilterButton count={cardsFilterCount(storageFilter)} open={filterOpen} onClick={() => setFilterOpen((o) => !o)} />}
           </div>
-          {attention && (
-            <button type="button" className="ctabs-attention press" aria-label={`${attention}: open Upkeep`} onClick={() => navigate('/collections/upkeep')}>
-              <Icon name="warning" aria-hidden />{attention}
-            </button>
-          )}
           <div className="ctabs-tabs" data-tour="tabs">
             <SegmentedTabs
               labels={COLLECTION_TABS.map((t) => TAB_LABELS[t])}
@@ -175,15 +176,21 @@ export function CollectionsPage() {
               query={query}
               onQueryChange={setQuery}
               filterOpen={filterOpen}
+              onCloseFilter={() => setFilterOpen(false)}
               onFiltersOn={onFiltersOn}
+              attention={attention && <NeedsAttentionChip label={attention} />}
               group={group}
               onGroup={(g) => setParam('group', g === 'none' ? null : g)}
               quick={quick}
               onQuick={(q) => setParam('quick', q)}
+              onClearList={clearList}
               onSearchEverywhere={searchEverywhere}
             />
           ) : tab === 'storage' ? (
-            <StorageTab query={query} onSearchEverywhere={searchEverywhere} filter={storageFilter} onFilterChange={setStorageFilter} filterOpen={filterOpen} />
+            <>
+              {attention && <div style={{ marginBottom: 10 }}><NeedsAttentionChip label={attention} /></div>}
+              <StorageTab query={query} onSearchEverywhere={searchEverywhere} filter={storageFilter} onFilterChange={setStorageFilter} filterOpen={filterOpen} />
+            </>
           ) : tab === 'wishlist' ? (
             <CollectionDetailPage embeddedId={WISHLIST_ID} externalQuery={query} />
           ) : (
@@ -270,6 +277,16 @@ export function CollectionsPage() {
 
       {showCreate && <CreateCollectionDialog onDismiss={() => setShowCreate(false)} onCreated={(id) => navigate(`/collections/${id}`)} />}
     </>
+  )
+}
+
+/** "Needs attention · 3", opening Upkeep. */
+function NeedsAttentionChip({ label }: { label: string }) {
+  const navigate = useNavigate()
+  return (
+    <button type="button" className="ctabs-attention press" aria-label={`${label}: open Upkeep`} onClick={() => navigate('/collections/upkeep')}>
+      <Icon name="warning" aria-hidden />{label}
+    </button>
   )
 }
 

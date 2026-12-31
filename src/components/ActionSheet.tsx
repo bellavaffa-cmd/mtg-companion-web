@@ -1,4 +1,4 @@
-import { Fragment, useRef } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { Icon } from './Icon'
 import { ArtImage, toArtCrop } from './kit'
 import { useModalFocus } from './useModalFocus'
@@ -23,12 +23,15 @@ interface Props {
   /** Card image; shown as its art crop beside the title. */
   imageUrl?: string | null
   actions: SheetAction[]
+  /** Sections that start folded to their heading and a count; tapping the heading opens them. */
+  foldedSections?: string[]
   onClose: () => void
 }
 
 /** Bottom action sheet — the Android app's CardActionMenu (a ModalBottomSheet), replacing popup menus. */
-export function ActionSheet({ title, subtitle, imageUrl, actions, onClose }: Props) {
+export function ActionSheet({ title, subtitle, imageUrl, actions, foldedSections = [], onClose }: Props) {
   const box = useRef<HTMLDivElement>(null)
+  const [opened, setOpened] = useState<string[]>([])
   const keepFocusIn = useModalFocus(box, onClose)
 
   return (
@@ -50,11 +53,25 @@ export function ActionSheet({ title, subtitle, imageUrl, actions, onClose }: Pro
             const before = i > 0 ? actions[i - 1].section : undefined
             const heading = action.section && action.section !== before ? action.section : null
             const gap = !action.section && before
+            const folds = action.section !== undefined && foldedSections.includes(action.section)
+            const folded = folds && !opened.includes(action.section!)
             return (
               <Fragment key={action.label}>
-                {heading && <div className={`sa-section${i === 0 ? ' first' : ''}`}>{heading}</div>}
+                {heading && folds && (
+                  <button
+                    type="button"
+                    className="sa-fold"
+                    aria-expanded={!folded}
+                    onClick={() => setOpened((o) => (folded ? [...o, heading] : o.filter((x) => x !== heading)))}
+                  >
+                    <span>{heading}</span>
+                    {folded && <span className="n">{actions.filter((a) => a.section === heading).length}</span>}
+                    <Icon name={folded ? 'expand_more' : 'expand_less'} aria-hidden />
+                  </button>
+                )}
+                {heading && !folds && <div className={`sa-section${i === 0 ? ' first' : ''}`}>{heading}</div>}
                 {gap && <div className="sa-gap" aria-hidden />}
-                <button
+                {!folded && <button
                   type="button"
                   onClick={() => {
                     onClose()
@@ -66,7 +83,7 @@ export function ActionSheet({ title, subtitle, imageUrl, actions, onClose }: Pro
                     {action.label}
                     {action.detail && <small>{action.detail}</small>}
                   </span>
-                </button>
+                </button>}
               </Fragment>
             )
           })}

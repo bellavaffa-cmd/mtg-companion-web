@@ -2,7 +2,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { CardSearchResults } from '../components/CardSearchResults'
 import { ComboSearch } from '../components/ComboSearch'
-import { PageHeader, PillChip, rise, useLayoutSize } from '../components/kit'
+import { IconButton, PageHeader, PillChip, rise, useLayoutSize } from '../components/kit'
 import { useNewSetsLine } from '../collection/newSetsStore'
 import '../collection/collectionHome.css'
 
@@ -28,7 +28,12 @@ export function SearchPage() {
       <PageHeader
         title="Search"
         eyebrow="Every card on Scryfall"
-        actions={<button type="button" className="btn line" onClick={() => navigate('/scan')}><Icon name="photo_camera" />Scan</button>}
+        actions={
+          <>
+            {!wide && <IconButton icon="menu_book" label="Rules" onClick={() => navigate('/rules')} />}
+            <button type="button" className="btn line" onClick={() => navigate('/scan')}><Icon name="photo_camera" />Scan</button>
+          </>
+        }
       />
       <div className={`content-scroll${wide ? '' : ' with-nav'} rise`} style={rise(1)}>
         {!combos && (

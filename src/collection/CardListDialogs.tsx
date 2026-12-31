@@ -295,7 +295,7 @@ export function ImportCardsDialog({ collection, onDismiss, onCreated, startInNew
           </label>
           <p className="muted">
             {targets.get('')?.kind === 'rule'
-              ? 'Each card goes to the location whose rules fit it, with its section, as if you’d put it away. Cards no location fits wait in No location yet.'
+              ? 'Each card goes to the location whose rules fit it, as if you’d put it away. Cards no location fits wait in No location yet.'
               : 'The cards come in with no location yet.'}
           </p>
         </div>

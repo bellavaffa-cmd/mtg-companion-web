@@ -6,7 +6,8 @@ import { PageHeader, useBack } from '../components/kit'
 import { PlacePicker } from '../collection/StorageTab'
 import { placesOf } from '../collection/storagePlaces'
 import { upkeepHeadline, type UpkeepItem, type UpkeepKind } from '../collection/upkeep'
-import { useUpkeep } from '../collection/useUpkeep'
+import { useSpreadThin, useUpkeep } from '../collection/useUpkeep'
+import { attentionCount } from '../collection/collectionLayout'
 import '../collection/storage.css'
 
 const ICONS: Record<UpkeepKind, string> = { PUT_AWAY: 'inventory_2', CHECK: 'qr_code_scanner', REMIND: 'handshake', SPLIT: 'call_split', CARRY_ON: 'checklist' }
@@ -22,6 +23,8 @@ export function UpkeepPage() {
   const navigate = useNavigate()
   const back = useBack('/collections?tab=storage')
   const report = useUpkeep()
+  // Cards the decks use more copies of than the user owns: one more thing, with a page of its own.
+  const thin = useSpreadThin()
   const places = placesOf(collections)
   const [choosing, setChoosing] = useState(false)
   const share = report.total > 0 ? report.placed / report.total : 0
@@ -43,7 +46,7 @@ export function UpkeepPage() {
         <div className="storage-progress upkeep-head">
           <div className="upkeep-big"><b>{report.percent}%</b><span>of copies have a location</span></div>
           <div className="storage-bar"><div style={{ width: `${Math.round(share * 100)}%` }} /></div>
-          <div className="storage-progress-h">{upkeepHeadline(report.items.length)}</div>
+          <div className="storage-progress-h">{upkeepHeadline(attentionCount(report.items.length, thin))}</div>
         </div>
         <div className="storage-list" style={{ marginTop: 10 }}>
           {report.items.map((item) => (
@@ -53,6 +56,13 @@ export function UpkeepPage() {
               <button type="button" className="btn gold sm" onClick={() => open(item)}>{item.action}</button>
             </div>
           ))}
+          {(thin ?? 0) > 0 && (
+            <div className="storage-card storage-row upkeep-row">
+              <Icon name="call_split" className="storage-icon gold" />
+              <div className="storage-text upkeep-text"><b>{thin} {thin === 1 ? 'card' : 'cards'} spread thin</b><span>Your decks use more copies than you own</span></div>
+              <button type="button" className="btn gold sm" onClick={() => navigate('/collections/thin')}>See them</button>
+            </div>
+          )}
           <div className="storage-card storage-row upkeep-row" style={{ marginTop: 8 }}>
             <Icon name="notifications" className="storage-icon" />
             <div className="storage-text upkeep-text">

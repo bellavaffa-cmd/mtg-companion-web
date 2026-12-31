@@ -1,4 +1,4 @@
-// What the places' rules screens show, worked out (StorageRulesUi.tsx): a level's options as typed,
+// What the places' rules screens show, worked out (StorageRulesUi.tsx):
 // the cards in storage as the rules judge them, a copy's sorting facts. Mirrors the helpers in the
 // Android app's StorageRulesUi.kt.
 
@@ -7,31 +7,8 @@ import type { ScryfallCard } from '../types/scryfall'
 import { copyFactsOfCopy, type FilterFacts } from './placeFilter'
 import type { AdvancedFacts, CopyFacts } from './advancedFilter'
 import type { CardFacts as BasicFacts } from './cardFilter'
-import { splitLevel, type SplitLevel } from './sortRecipes'
 import type { RuleCard } from './storageRules'
 import { cardFactsOf, type CardFacts, type PlacedCard } from './storagePlaces'
-
-/** A level's options as typed: VALUE, MANA_VALUE and NUMBER their cuts, NAME its letters, SET its sets. */
-export function levelOptionsText(l: SplitLevel | null): string {
-  switch (l?.by) {
-    case 'VALUE': case 'MANA_VALUE': case 'NUMBER': return (l.cuts ?? []).join(', ')
-    case 'NAME': return (l.letters ?? []).join(', ')
-    case 'SET': return (l.sets ?? []).map((s) => s.toUpperCase()).join(', ')
-    default: return ''
-  }
-}
-
-/** [l] with its options typed as [text] (see levelOptionsText). */
-export function withLevelOptions(l: SplitLevel, text: string): SplitLevel {
-  const items = text.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean)
-  switch (l.by) {
-    case 'VALUE': case 'MANA_VALUE': case 'NUMBER':
-      return splitLevel({ ...l, cuts: items.map((s) => Number(s.replace(/^\$/, ''))).filter((n) => Number.isFinite(n)) })
-    case 'NAME': return splitLevel({ ...l, letters: items })
-    case 'SET': return splitLevel({ ...l, sets: items })
-    default: return splitLevel(l)
-  }
-}
 
 /**
  * The cards in storage as the rules judge them, from the filter facts already worked out

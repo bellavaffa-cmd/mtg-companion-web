@@ -11,6 +11,8 @@ import { loadPriceHistory } from './priceHistoryStore'
 import { pullsUnderway } from './pullProgress'
 import { priceFromHistory, upkeep, type UpkeepReport } from './upkeep'
 import { lastImport } from './upkeepStore'
+import { attentionCount } from './collectionLayout'
+import { spreadThin } from './spreadThin'
 
 export function useUpkeep(): UpkeepReport {
   const { collections, decks } = useSync()
@@ -35,3 +37,12 @@ export function useUpkeep(): UpkeepReport {
     })
   }, [collections, decks, tracks])
 }
+
+/** How many cards are spread thin — decks use more copies than are owned (spreadThin.ts); null with no decks. */
+export function useSpreadThin(): number | null {
+  const { collections, decks } = useSync()
+  return useMemo(() => (decks.length === 0 ? null : spreadThin(collections, decks).length), [collections, decks])
+}
+
+/** What "Needs attention" counts: Upkeep's things, and spread thin as one more. */
+export const useAttention = (): number => attentionCount(useUpkeep().items.length, useSpreadThin())

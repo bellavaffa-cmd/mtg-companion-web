@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  binderKeys, bindersByPlace, bindersIn, chipDescription, chipText, collectionRoute, COLLECTION_TABS, entryChips, findChipDescription,
+  attentionCount, cardsSummary, showCardsLabel, binderKeys, bindersByPlace, bindersIn, chipDescription, chipText, collectionRoute, COLLECTION_TABS, entryChips, findChipDescription,
   groupByOf, groupLayout, inBindersLine, keptInPlacesLine, locationIndex, moreChipsDescription, needsAttentionLabel, NO_PLACE_TITLE,
   passesQuick, placeKeys, placesUsed, QUICK_FILTERS, QUICK_LABELS, quickCount, quickOf, quickSets, setGroupDetail, setKeys, shownChips,
   startTab, TAB_LABELS, type QuickFilter,
@@ -180,4 +180,19 @@ test('find anything chips say themselves the same way', () => {
   assert.equal(findChipDescription({ kind: 'deck', label: 'Atraxa deck', qty: 1 }), 'In Atraxa deck, 1 copy')
   assert.equal(findChipDescription({ kind: 'lent', label: 'Lent to Sam', qty: 2 }), 'Lent to Sam, 2 copies')
   assert.equal(findChipDescription({ kind: 'none', label: 'No location', qty: 1 }), 'No location yet, 1 copy')
+})
+
+test('needs attention counts spread thin as one thing', () => {
+  assert.equal(attentionCount(0, null), 0)
+  assert.equal(attentionCount(0, 0), 0)
+  assert.equal(attentionCount(0, 59), 1)
+  assert.equal(attentionCount(2, 1), 3)
+})
+
+test('the line over the cards', () => {
+  assert.equal(cardsSummary(1, 1), '1 card')
+  assert.equal(cardsSummary(12, 12), '12 cards')
+  assert.equal(cardsSummary(1204, 800), '1,204 cards · 800 unique')
+  assert.equal(showCardsLabel(1), 'Show 1 card')
+  assert.equal(showCardsLabel(1204), 'Show 1,204 cards')
 })

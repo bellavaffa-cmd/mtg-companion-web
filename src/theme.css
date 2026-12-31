@@ -1146,23 +1146,50 @@ label.field-label {
   place-items: center;
 }
 
-.record {
+
+/* Home on a phone: Start a game, and the sections that are one row until tapped. */
+.home-start {
+  min-height: 54px;
+  margin-top: 10px;
+  border-radius: 18px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.home-fold {
+  margin-top: 10px;
+}
+
+.home-fold-h {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  padding: 14px;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
   border-radius: 18px;
   background: var(--g1);
-}
-
-.record .num {
-  font-size: 1.875rem;
-}
-
-.record-title {
+  color: var(--t0);
+  font: inherit;
+  font-size: 0.9375rem;
   font-weight: 700;
-  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-fold-h .icon {
+  color: var(--t1);
+}
+
+.home-fold-body {
+  margin-top: 10px;
+}
+
+.home-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .rail {
@@ -2107,6 +2134,19 @@ button.cmain {
 }
 .sa-section.first {
   padding-top: 2px;
+}
+.sheet-actions .sa-fold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 4px 10px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--t1);
+}
+.sa-fold > span:first-child {
+  flex: 1;
 }
 .sa-gap {
   height: 10px;

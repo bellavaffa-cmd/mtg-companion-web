@@ -79,3 +79,23 @@ button.loc-chip { cursor: pointer; }
 .goals-section-h h2 { margin: 0; font-size: 1rem; font-weight: 800; flex: 1; }
 .binders-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; }
 .binders-h h2 { margin: 0; font-size: 1rem; font-weight: 800; flex: 1; }
+
+/* The Cards tab: Group by and Show only at the top of Filters, and the one line over the list. */
+.card-list-options { display: block; margin-bottom: 10px; }
+.card-list-options .chips { margin-top: 6px; }
+.cards-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.cards-summary .ctabs-attention { align-self: center; flex-shrink: 0; }
+.cards-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--t1);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+}
+button.cards-count { cursor: pointer; }

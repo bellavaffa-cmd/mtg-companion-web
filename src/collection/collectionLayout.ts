@@ -359,6 +359,16 @@ export const inBindersLine = (n: number): string => (n <= 0 ? '' : `in ${count(n
 /** The header's chip: "Needs attention · 3"; null (hidden) at 0. */
 export const needsAttentionLabel = (n: number): string | null => (n <= 0 ? null : `Needs attention · ${count(n)}`)
 
+/** What Needs attention counts: Upkeep's things, and one more when cards are spread thin ([thin], null with no decks). */
+export const attentionCount = (upkeep: number, thin: number | null): number => upkeep + ((thin ?? 0) > 0 ? 1 : 0)
+
+/** The Cards tab's one line over the list: "1,204 cards · 800 unique"; "1 card" when that's all there is. */
+export const cardsSummary = (total: number, unique: number): string =>
+  `${count(total)} ${total === 1 ? 'card' : 'cards'}${total === unique ? '' : ` · ${count(unique)} unique`}`
+
+/** The Filters panel's button: "Show 1,204 cards". */
+export const showCardsLabel = (n: number): string => `Show ${count(n)} ${n === 1 ? 'card' : 'cards'}`
+
 // ---- The last tab, on this device ----
 
 const TAB_KEY = 'manabind.collectionTab'

@@ -154,9 +154,7 @@ export function PlacePage() {
   const toggle = (key: string) => setOpen((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n })
   const third = binder
     ? { value: binder.pages.length, label: binder.pages.length === 1 ? 'page' : 'pages' }
-    : place.kind === 'BOX' || (place.sections?.length ?? 0) > 0
-      ? { value: sectionsOf(place, cards).filter((s) => s.name !== null).length, label: 'sections' }
-      : { value: inside.length, label: inside.length === 1 ? 'location inside' : 'locations inside' }
+    : { value: inside.length, label: inside.length === 1 ? 'location inside' : 'locations inside' }
   const openCard = (c: PlacedCard) => navigate(`/card/${encodeURIComponent(c.entry.name)}?id=${c.entry.scryfallId}`)
   const pocketsInUse = binder ? binderPockets(place, cards) : []
   const waiting = binder ? looseCopies(place, cards).length : 0
@@ -246,9 +244,9 @@ export function PlacePage() {
         )}
         <HomeShareLine place={place} homes={homes} error={shareError} onError={setShareError} />
         {place.kind !== 'BINDER' && rulesLine(place) && (
-          <p className="place-rule">{rulesLine(place)}. New cards get a section and a spot by these rules.</p>
+          <p className="place-rule">{rulesLine(place)}. New cards get a spot by these rules.</p>
         )}
-        {/* What here doesn't fit the place's rules: the wrong place, or the wrong section. */}
+        {/* What here doesn't fit the place's rules: the wrong place. */}
         {found.length > 0 && (
           <button type="button" className="storage-row storage-card press" onClick={() => setReviewing(true)}>
             <Icon name="rule" className="storage-icon gold" />
