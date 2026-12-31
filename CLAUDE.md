@@ -10,8 +10,8 @@ the same change in the other.
 - **A push to `main` is live.** `.github/workflows/deploy.yml` tests, builds and deploys to
   manabind.com within minutes, and there is no staging site. Ask before pushing changes the owner
   hasn't seen; commit and push only when asked ("push web").
-- Android changes go to the Manabind Tester app first — see the Android repo's `CLAUDE.md`. When a
-  change is made in both apps, the web half waits for the owner's go-ahead too.
+- Android changes go straight to the main app (owner's decision, 30 December 2026) — see the Android
+  repo's `CLAUDE.md`. The web half of a change still waits for the owner's go-ahead before a push.
 - Never commit `.env` (gitignored) or print its contents.
 
 ## Build and test
