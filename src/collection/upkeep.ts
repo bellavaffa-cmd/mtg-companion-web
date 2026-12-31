@@ -232,7 +232,7 @@ export function upkeep({ collections, decks, now, today, nights = [], pulls = []
     if (p.kind === 'BINDER') continue
     const space = spaceOf(p, collections, byPlace.get(p.id) ?? [])
     if (!space || !nearlyFull(space)) continue
-    items.push({ kind: 'SPLIT', title: `${p.name} is ${spacePercent(space)}% full`, detail: roomLine(space).replace(/\.$/, ''), action: 'Split', placeId: p.id })
+    items.push({ kind: 'SPLIT', title: `${p.name} is ${spacePercent(space)}% full`, detail: roomLine(space).replace(/\.$/, ''), action: 'Change size', placeId: p.id })
   }
 
   for (const u of [...pulls].sort((a, b) => (a.startedAt ?? Infinity) - (b.startedAt ?? Infinity))) {

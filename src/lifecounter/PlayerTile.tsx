@@ -351,15 +351,7 @@ export function PlayerTile({
         )}
 
         {!loss && !highRoll && reminders.length > 0 && (
-          <button
-            type="button"
-            className="lc-reminder"
-            onClick={onDismissReminders}
-            aria-label={`Trigger reminder: ${reminders.join('. ')}. Tap to dismiss.`}
-          >
-            <span className="lc-reminder-lines">{reminders.slice(0, 4).map((line) => <span key={line}>{line}</span>)}</span>
-            <span className="lc-reminder-x" aria-hidden>✕</span>
-          </button>
+          <TileReminder key={reminders.join()} lines={reminders} onDismiss={onDismissReminders} />
         )}
         {!loss && !highRoll && (player.deckInfo?.tokens.length ?? 0) > 0 && (
           <div className={`lc-deck-tokens${activeTurn ? ' beside-end-turn' : ''}`}>
@@ -723,5 +715,26 @@ function MessageField({ value, label, placeholder = "Use the table's messages", 
       onBlur={() => { if (text.trim() !== value) onCommit(text) }}
       onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
     />
+  )
+}
+
+/**
+ * What the deck asks its player to remember this turn: one line in the tile's top corner, clear of the
+ * life total. Tap it to read all of it, and again to put it away; ✕ does so at once.
+ */
+function TileReminder({ lines, onDismiss }: { lines: string[]; onDismiss?: () => void }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className={`lc-reminder${open ? ' open' : ''}`}>
+      <button
+        type="button"
+        className="lc-reminder-lines"
+        onClick={() => (open ? onDismiss?.() : setOpen(true))}
+        aria-label={`Trigger reminder: ${lines.join('. ')}. ${open ? 'Tap to dismiss.' : 'Tap to read it.'}`}
+      >
+        {open ? lines.slice(0, 4).map((line) => <span key={line}>{line}</span>) : <span>{lines.join(' · ')}</span>}
+      </button>
+      <button type="button" className="lc-reminder-x" onClick={onDismiss} aria-label="Dismiss reminder">✕</button>
+    </div>
   )
 }

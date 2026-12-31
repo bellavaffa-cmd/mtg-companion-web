@@ -284,7 +284,11 @@ export const binderKeys = (sources: { kind: 'binder' | 'deck'; id: string; name:
 // ---- Cards tab: quick filters ----
 
 /** The printings each quick filter keeps, by scryfallId; [gradedNames]: cards with a graded copy, by name. */
-export interface QuickSets { lent: Set<string>; sale: Set<string>; noplace: Set<string>; graded: Set<string>; gradedNames: Set<string> }
+export interface QuickSets {
+  lent: Set<string>; sale: Set<string>; noplace: Set<string>; graded: Set<string>; gradedNames: Set<string>
+  /** Copies with no location, by scryfallId — what Needs attention counts too. */
+  noplaceCopies: Map<string, number>
+}
 
 /** What each quick filter keeps, from the library and its chips (locationIndex). */
 export function quickSets(collections: Collection[], chips: Map<string, LocationChip[]>): QuickSets {
@@ -295,12 +299,14 @@ export function quickSets(collections: Collection[], chips: Map<string, Location
   }
   const lent = new Set<string>()
   const noplace = new Set<string>()
+  const noplaceCopies = new Map<string, number>()
   for (const [id, list] of chips) {
     if (list.some((c) => c.kind === 'lent')) lent.add(id)
-    if (list.some((c) => c.kind === 'none')) noplace.add(id)
+    const loose = list.filter((c) => c.kind === 'none')
+    if (loose.length > 0) { noplace.add(id); noplaceCopies.set(id, loose.reduce((n, c) => n + c.qty, 0)) }
   }
   const graded = gradedOf(collections)
-  return { lent, sale, noplace, graded: new Set(graded.map((g) => g.scryfallId)), gradedNames: new Set(graded.map((g) => nameKey(g.name))) }
+  return { lent, sale, noplace, noplaceCopies, graded: new Set(graded.map((g) => g.scryfallId)), gradedNames: new Set(graded.map((g) => nameKey(g.name))) }
 }
 
 /** Whether a card passes the quick filter [quick] (null: none on). */
@@ -315,9 +321,13 @@ export function passesQuick(quick: QuickFilter | null, scryfallId: string, name:
   }
 }
 
-/** How many cards each quick filter would keep, for its chip. */
+/** How many cards each quick filter would keep, for its chip: copies for No location yet, as Needs attention counts them. */
 export const quickCount = (quick: QuickFilter, cards: { scryfallId: string; name: string }[], sets: QuickSets): number =>
-  cards.reduce((n, c) => n + (passesQuick(quick, c.scryfallId, c.name, sets) ? 1 : 0), 0)
+  cards.reduce((n, c) => n + (quick === 'noplace' ? sets.noplaceCopies.get(c.scryfallId) ?? 0 : passesQuick(quick, c.scryfallId, c.name, sets) ? 1 : 0), 0)
+
+/** The copies of a card ([total] owned) that a filtered list is about: with No location yet on, only those with none. */
+export const shownCopies = (quick: QuickFilter | null, scryfallId: string, total: number, sets: QuickSets): number =>
+  quick === 'noplace' ? sets.noplaceCopies.get(scryfallId) ?? 0 : total
 
 // ---- Binders and Storage rows ----
 
@@ -367,7 +377,7 @@ export const cardsSummary = (total: number, unique: number): string =>
   `${count(total)} ${total === 1 ? 'card' : 'cards'}${total === unique ? '' : ` · ${count(unique)} unique`}`
 
 /** The Filters panel's button: "Show 1,204 cards". */
-export const showCardsLabel = (n: number): string => `Show ${count(n)} ${n === 1 ? 'card' : 'cards'}`
+export const showCardsLabel = (copies: number, unique: number): string => `Show ${cardsSummary(copies, unique)}`
 
 // ---- The last tab, on this device ----
 

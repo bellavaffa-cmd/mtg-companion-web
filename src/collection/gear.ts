@@ -94,7 +94,9 @@ export function usedByName(id: string, decks: Deck[], collections: Collection[])
 /** How many sleeves [deck] takes: its commanders, its cards and its sideboard. */
 export function sleevesFor(deck: Deck): number {
   const n = (list: { quantity: number }[] | undefined) => (list ?? []).reduce((s, c) => s + Math.max(0, c.quantity), 0)
-  return (deck.commander ? 1 : 0) + (deck.partnerCommander ? 1 : 0) + n(deck.cards) + n(deck.sideboard)
+  // A commander the card list already has isn't sleeved twice.
+  const apart = [deck.commander, deck.partnerCommander].filter((c) => c && !(deck.cards ?? []).some((e) => e.name === c.name)).length
+  return apart + n(deck.cards) + n(deck.sideboard)
 }
 
 /** The most sleeves one of the decks using [item] takes — 0 when no deck uses them. */
@@ -223,7 +225,7 @@ export function deckNeedsLine(deck: Deck, needs: DeckNeeds): string {
   ]
   const head = `${deck.name}: ${andList(all)}.`
   if (missing.length === 0) return `${head} You have them all.`
-  return `${head} Missing: ${andList(missing)}.${needs.emptyBox ? ` ${needs.emptyBox} is an empty deck box.` : ''}`
+  return `${head} ${missing.join() === all.join() ? 'You have none of them yet.' : `Missing: ${andList(missing)}.`}${needs.emptyBox ? ` ${needs.emptyBox} is an empty deck box.` : ''}`
 }
 
 // ---- Two devices ----

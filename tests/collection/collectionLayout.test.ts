@@ -149,7 +149,9 @@ test('quick filters', () => {
   // The slab is another printing of Sol Ring: the raw one shows.
   assert.deepEqual(kept('graded'), ['ring'])
   assert.deepEqual(kept(null), cards.map((c) => c.scryfallId))
-  assert.equal(quickCount('noplace', cards, sets), 2)
+  // Counted in copies, as Needs attention does.
+  const unplaced = [...index.values()].flat().filter((c) => c.kind === 'none').reduce((n, c) => n + c.qty, 0)
+  assert.equal(quickCount('noplace', cards, sets), unplaced)
   assert.equal(quickOf('sale'), 'sale')
   assert.deepEqual(QUICK_FILTERS.map((q) => QUICK_LABELS[q]), ['Lent out', 'For sale', 'No location yet', 'Graded'])
 })
@@ -193,6 +195,6 @@ test('the line over the cards', () => {
   assert.equal(cardsSummary(1, 1), '1 card')
   assert.equal(cardsSummary(12, 12), '12 cards')
   assert.equal(cardsSummary(1204, 800), '1,204 cards · 800 unique')
-  assert.equal(showCardsLabel(1), 'Show 1 card')
-  assert.equal(showCardsLabel(1204), 'Show 1,204 cards')
+  assert.equal(showCardsLabel(1, 1), 'Show 1 card')
+  assert.equal(showCardsLabel(1204, 800), 'Show 1,204 cards · 800 unique')
 })

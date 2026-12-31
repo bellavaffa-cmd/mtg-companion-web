@@ -10,6 +10,7 @@
 //    card drops further, or goes back over and comes under again (the notification's own rule).
 // Mirrors the Android app's data/WishlistTargets.kt.
 
+import { cardsSummary } from './collectionLayout.ts'
 import type { Collection, CollectionEntry } from '../types/models'
 import { alertStep, memoryKey, type AlertHit } from './priceAlertRules'
 import { priceSeries, type PriceTrack } from './cardPriceHistory'
@@ -136,9 +137,9 @@ export function targetLine(
 
 /** "8 CARDS · 3 WITH A TARGET" over the Wishlist's rows (shown upper-case). */
 export function targetCount(entries: CollectionEntry[]): string {
-  const cards = entries.length
+  const copies = entries.reduce((n, e) => n + e.quantity + e.foilQuantity, 0)
   const set = entries.filter((e) => (e.priceAlert ?? 0) > 0).length
-  return `${cards} ${cards === 1 ? 'card' : 'cards'} · ${set} with a target`
+  return `${cardsSummary(copies, entries.length)} · ${set} with a target`
 }
 
 /** What the Wishlist costs: each card's price × the copies wanted (at least one); null before any price is known. */

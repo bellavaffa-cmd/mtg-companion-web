@@ -49,7 +49,7 @@ import { useProgressiveList } from '../components/useProgressiveList'
 import type { ReactNode } from 'react'
 import type { ScryfallCard } from '../types/scryfall'
 import {
-  cardsSummary, chipDescription, chipText, GROUP_BY_LABELS, showCardsLabel, placeLink, GROUP_BYS, groupLayout, locationIndex, NO_PLACE_TITLE, passesQuick, placeKeys, QUICK_FILTERS,
+  cardsSummary, chipDescription, chipText, GROUP_BY_LABELS, showCardsLabel, shownCopies, placeLink, GROUP_BYS, groupLayout, locationIndex, NO_PLACE_TITLE, passesQuick, placeKeys, QUICK_FILTERS,
   QUICK_LABELS, QUICK_MANAGE, quickCount, quickSets, setGroupDetail, setKeys, type CardGroupBy, type GroupKey, type LayoutGroup, type LocationChip, type QuickFilter,
 } from './collectionLayout'
 import { LocationChips, PutAwayCard, type ChipActions } from './LocationChips'
@@ -218,7 +218,9 @@ export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOp
   // Live, for the Advanced page's "Show N cards".
   const countFor = (basic: CollectionFilter, adv: AdvancedFilter) =>
     named.filter((c) => passes(c, basic, adv) && (!sparesOnly || inSpares(c))).length
-  const shownValue = shown.reduce((n, c) => n + (dashboard?.prices.get(c.scryfallId) ?? 0) * (c.total - c.proxies), 0)
+  const copiesOf = (c: { scryfallId: string; total: number }) => shownCopies(quick, c.scryfallId, c.total, quickIds)
+  const shownTotal = shown.reduce((n, c) => n + copiesOf(c), 0)
+  const shownValue = shown.reduce((n, c) => n + (dashboard?.prices.get(c.scryfallId) ?? 0) * Math.min(copiesOf(c), c.total - c.proxies), 0)
   const tagHits = q ? [...new Set(shown.filter((c) => !c.name.toLowerCase().includes(q)).flatMap((c) => matchedTags(tagsFor(c), q)))] : []
 
   // Cards picked by pressing and holding (scryfall ids); ones no longer owned drop from the pick.
@@ -328,7 +330,7 @@ export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOp
             </div>
           </div>
           <CollectionFilterPanel filter={cardFilter} onChange={setCardFilter} onAdvanced={() => setAdvOpen(true)} onClear={clearFilters} anyOn={filtering} userTagOptions={userTagOptions} />
-          <button type="button" className="btn gold block" style={{ marginTop: 10, minHeight: 48 }} onClick={onCloseFilter}>{showCardsLabel(shown.length)}</button>
+          <button type="button" className="btn gold block" style={{ marginTop: 10, minHeight: 48 }} onClick={onCloseFilter}>{showCardsLabel(shownTotal, shown.length)}</button>
         </div>
       )}
       {!filterOpen && (filtering || quick || sparesOnly || group !== 'none') && (
@@ -377,7 +379,7 @@ export function AllCardsTab({ onImport, query, onQueryChange: setQuery, filterOp
           <div className="cards-count" role="status">
             <span>
               {filtering || quick || sparesOnly
-                ? <>{shown.length} {shown.length === 1 ? 'card' : 'cards'}{dashboard && ` · ${money.format(shownValue)}`}</>
+                ? <>{cardsSummary(shownTotal, shown.length)}{dashboard && ` · ${money.format(shownValue)}`}</>
                 : <>{shown.length} of {cards.length} unique match</>}
               {tagHits.length > 0 && ` · tag: ${tagHits.slice(0, 2).map(tagLabel).join(', ')}${tagHits.length > 2 ? '…' : ''}`}
               {tagging && ' · finding tags…'}
@@ -593,7 +595,7 @@ function DashboardPanel({ dashboard, loading }: { dashboard: CollectionDashboard
       <div className="all-dash-top">
         <div className="all-dash-value">
           <span className="num">{money.format(dashboard.totalUsd)}</span>
-          <span className="dim">{dashboard.pricedCount} cards</span>
+          <span className="dim">{dashboard.cards} {dashboard.cards === 1 ? 'card' : 'cards'}</span>
         </div>
         <div className="all-dash-colors">
           {dashboard.colorCounts.map(([color, n]) => (

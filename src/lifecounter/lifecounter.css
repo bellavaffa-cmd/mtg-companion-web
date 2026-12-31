@@ -1650,40 +1650,59 @@
   background: #ff3b1f;
   color: #fff;
 }
+/* One line in the top corner: short of the badges in the middle, and of the menu at the table's centre. */
 .lc-reminder {
   position: absolute;
   z-index: 3;
-  left: 50%;
-  top: calc(min(5cqh, 18px) + 40px);
-  transform: translateX(-50%);
-  max-width: calc(100% - 32px);
+  right: 36px;
+  top: min(5cqh, 12px);
+  max-width: 36%;
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 6px 12px;
+  align-items: stretch;
   border: 1px solid var(--lc-yellow);
-  border-radius: 14px;
+  border-radius: 999px;
   background: rgba(0, 0, 0, 0.78);
   color: #fff;
   font-family: var(--ui);
   font-size: clamp(12px, 5.5cqh, 16px);
   line-height: 1.25;
-  text-align: left;
-  animation: lc-announce-note 0.25s ease both;
 }
-.lc-reminder-lines {
+.lc-reminder.open {
+  right: 16px;
+  left: 16px;
+  width: fit-content;
+  max-width: none;
+  margin: 0 auto;
+  border-radius: 14px;
+}
+.lc-reminder button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.lc-reminder .lc-reminder-lines {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  padding: 6px 0 6px 12px;
+  text-align: left;
 }
 .lc-reminder-lines span {
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lc-reminder.open .lc-reminder-lines span {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  white-space: normal;
 }
-.lc-reminder-x {
+.lc-reminder .lc-reminder-x {
+  padding: 6px 12px 6px 10px;
   color: var(--lc-muted);
 }
 .lc-deck-tokens {

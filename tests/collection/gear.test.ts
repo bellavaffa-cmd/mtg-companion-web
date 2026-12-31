@@ -41,6 +41,7 @@ const COLS = [pile(GEAR)]
 
 test('a deck takes a sleeve for each card, its commander and its sideboard', () => {
   assert.equal(sleevesFor(KRENKO), 100)
+  assert.equal(sleevesFor({ ...KRENKO, cards: [...KRENKO.cards, card(KRENKO.commander!.name, 1)] }), 100, 'a commander in the card list counts once')
   assert.equal(sleevesFor({ ...LIMITED, sideboard: [card('Island', 15)] }), 55)
   assert.equal(shortDeckName(KRENKO), 'Krenko')
   assert.equal(shortDeckName(LIMITED), 'Limited pool')

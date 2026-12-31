@@ -10,7 +10,7 @@ import { useSpreadThin, useUpkeep } from '../collection/useUpkeep'
 import { attentionCount } from '../collection/collectionLayout'
 import '../collection/storage.css'
 
-const ICONS: Record<UpkeepKind, string> = { PUT_AWAY: 'inventory_2', CHECK: 'qr_code_scanner', REMIND: 'handshake', SPLIT: 'call_split', CARRY_ON: 'checklist' }
+const ICONS: Record<UpkeepKind, string> = { PUT_AWAY: 'inventory_2', CHECK: 'qr_code_scanner', REMIND: 'handshake', SPLIT: 'straighten', CARRY_ON: 'checklist' }
 
 /**
  * Upkeep, the Android app's UpkeepScreen: the share of copies with a place and the things worth doing
